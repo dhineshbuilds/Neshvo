@@ -9,6 +9,7 @@ import {
   Loader2,
   MessageCircle,
   Send,
+  Share2,
 } from "lucide-react";
 import { PlatformLogoIcon } from "@/components/bio/PlatformLogoIcon";
 
@@ -84,6 +85,7 @@ export function PublicBioClient({
   const [submittedWhatsappUrl, setSubmittedWhatsappUrl] = useState<string | null>(null);
   const [submittedSuccess, setSubmittedSuccess] = useState(false);
   const [upiCopied, setUpiCopied] = useState(false);
+  const [shareCopied, setShareCopied] = useState(false);
 
   function trackClick(blockId: string) {
     fetch(`/api/bio/public/${encodeURIComponent(profile.username)}/click/${encodeURIComponent(blockId)}`, {
@@ -134,33 +136,87 @@ export function PublicBioClient({
     window.setTimeout(() => setUpiCopied(false), 1800);
   }
 
+  async function handleShareProfile() {
+    const shareUrl = typeof window !== "undefined" ? window.location.href : "";
+    if (typeof navigator !== "undefined" && typeof navigator.share === "function") {
+      try {
+        await navigator.share({
+          title: profile.displayName,
+          text: profile.headline || `Check out ${profile.displayName} on Neshvo`,
+          url: shareUrl,
+        });
+        return;
+      } catch {
+        // Fallback to copy if user cancels or share fails
+      }
+    }
+    if (shareUrl) {
+      await navigator.clipboard.writeText(shareUrl).catch(() => {});
+      setShareCopied(true);
+      window.setTimeout(() => setShareCopied(false), 1800);
+    }
+  }
+
   const cardSurfaceStyle: React.CSSProperties = {
     backgroundColor: resolvedCard,
-    borderColor: "rgba(148, 163, 184, 0.35)",
+    borderColor: "rgba(148, 163, 184, 0.32)",
     color: resolvedText,
   };
 
   return (
     <div
       style={{ backgroundColor: resolvedBg, color: resolvedText }}
-      className="min-h-screen flex flex-col justify-between px-4 py-10 sm:py-14 font-sans"
+      className="relative min-h-screen flex flex-col justify-between px-4 py-8 sm:py-12 font-sans overflow-x-hidden"
     >
-      <main className="w-full max-w-[540px] mx-auto space-y-6">
+      {/* Subtle ambient top glow */}
+      <div
+        aria-hidden="true"
+        style={{
+          background: `radial-gradient(ellipse 65% 45% at 50% 0%, ${resolvedAccent}22 0%, transparent 75%)`,
+        }}
+        className="pointer-events-none fixed inset-x-0 top-0 h-80 z-0"
+      />
+
+      <main className="relative z-10 w-full max-w-[540px] mx-auto space-y-6">
+        {/* Top Share Pill */}
+        <div className="flex justify-end animate-bio-fade-up">
+          <button
+            type="button"
+            onClick={handleShareProfile}
+            style={cardSurfaceStyle}
+            className="inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-[11px] font-semibold shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:shadow-sm active:scale-95 cursor-pointer"
+          >
+            {shareCopied ? (
+              <>
+                <Check className="h-3 w-3 text-emerald-500" />
+                <span>Link copied</span>
+              </>
+            ) : (
+              <>
+                <Share2 className="h-3 w-3 opacity-80" />
+                <span>Share</span>
+              </>
+            )}
+          </button>
+        </div>
+
         {/* Profile Header */}
-        <header className="text-center space-y-2.5">
+        <header className="text-center space-y-2.5 animate-bio-fade-up">
           {profile.avatarUrl ? (
-            <div className="mx-auto h-24 w-24 rounded-full overflow-hidden border-2 border-white/80 bg-white shadow-sm">
+            <div className="mx-auto h-24 w-24 rounded-full overflow-hidden border-2 border-white/90 bg-white shadow-md transition-transform duration-300 hover:scale-[1.03]">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={profile.avatarUrl}
                 alt={profile.displayName}
+                decoding="async"
+                fetchPriority="high"
                 className="h-full w-full object-cover"
               />
             </div>
           ) : (
             <div
               style={{ backgroundColor: resolvedAccent }}
-              className="mx-auto h-24 w-24 rounded-full text-white flex items-center justify-center text-2xl font-black shadow-sm"
+              className="mx-auto h-24 w-24 rounded-full text-white flex items-center justify-center text-2xl font-black shadow-md transition-transform duration-300 hover:scale-[1.03]"
             >
               {profile.displayName[0]?.toUpperCase() || "N"}
             </div>
@@ -180,12 +236,17 @@ export function PublicBioClient({
 
         {/* Content Blocks */}
         <div className="space-y-3.5">
-          {blocks.map((block) => {
+          {blocks.map((block, index) => {
+            const staggerStyle = {
+              animationDelay: `${Math.min(80 + index * 40, 420)}ms`,
+            };
+
             if (block.type === "heading") {
               return (
                 <h2
                   key={block.id}
-                  className="pt-3 text-xs font-mono font-bold uppercase tracking-wider text-center opacity-70"
+                  style={staggerStyle}
+                  className="animate-bio-fade-up pt-3 text-xs font-mono font-bold uppercase tracking-wider text-center opacity-70"
                 >
                   {block.title}
                 </h2>
@@ -206,11 +267,13 @@ export function PublicBioClient({
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={() => trackClick(block.id)}
-                  style={cardSurfaceStyle}
-                  className="flex items-center justify-between gap-3 rounded-2xl border px-4 py-3.5 transition-all hover:opacity-95 shadow-2xs"
+                  style={{ ...cardSurfaceStyle, ...staggerStyle }}
+                  className="group animate-bio-fade-up flex items-center justify-between gap-3 rounded-2xl border px-4 py-3.5 shadow-2xs transition-all duration-200 ease-out hover:-translate-y-0.5 hover:shadow-md active:scale-[0.985]"
                 >
                   <div className="flex items-center gap-3.5 min-w-0">
-                    <PlatformLogoIcon type="whatsapp" title={block.title} url={waHref} />
+                    <span className="transition-transform duration-200 group-hover:scale-105">
+                      <PlatformLogoIcon type="whatsapp" title={block.title} url={waHref} />
+                    </span>
                     <div className="min-w-0">
                       <p className="text-sm font-bold">{block.title}</p>
                       {block.subtitle && (
@@ -220,7 +283,7 @@ export function PublicBioClient({
                       )}
                     </div>
                   </div>
-                  <ArrowUpRight className="h-4 w-4 opacity-70 shrink-0" />
+                  <ArrowUpRight className="h-4 w-4 opacity-60 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:opacity-100" />
                 </a>
               );
             }
@@ -395,11 +458,13 @@ export function PublicBioClient({
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => trackClick(block.id)}
-                style={cardSurfaceStyle}
-                className="flex items-center justify-between gap-3 rounded-2xl border px-4 py-3.5 transition-all hover:opacity-95 shadow-2xs"
+                style={{ ...cardSurfaceStyle, ...staggerStyle }}
+                className="group animate-bio-fade-up flex items-center justify-between gap-3 rounded-2xl border px-4 py-3.5 shadow-2xs transition-all duration-200 ease-out hover:-translate-y-0.5 hover:shadow-md active:scale-[0.985]"
               >
                 <div className="flex items-center gap-3.5 min-w-0">
-                  <PlatformLogoIcon type={block.type} title={block.title} url={block.url} />
+                  <span className="transition-transform duration-200 group-hover:scale-105">
+                    <PlatformLogoIcon type={block.type} title={block.title} url={block.url} />
+                  </span>
                   <div className="min-w-0">
                     <p className="text-sm font-bold">{block.title}</p>
                     {block.subtitle && (
@@ -409,7 +474,7 @@ export function PublicBioClient({
                     )}
                   </div>
                 </div>
-                <ArrowUpRight className="h-4 w-4 opacity-70 shrink-0" />
+                <ArrowUpRight className="h-4 w-4 opacity-60 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:opacity-100" />
               </a>
             );
           })}

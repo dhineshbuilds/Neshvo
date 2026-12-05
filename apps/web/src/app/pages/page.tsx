@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
   ArrowDown,
@@ -8,6 +8,7 @@ import {
   ArrowUpRight,
   Check,
   Copy,
+  Download,
   Eye,
   EyeOff,
   Loader2,
@@ -219,7 +220,36 @@ export default function MyPagesBuilderPage() {
   }, []);
 
   const publicUrl = profile?.username ? `${origin}/${profile.username}` : "";
-  const totalClicks = blocks.reduce((sum, b) => sum + b.clicks, 0);
+  const totalClicks = useMemo(() => blocks.reduce((sum, b) => sum + b.clicks, 0), [blocks]);
+  const activeBlocks = useMemo(() => blocks.filter((b) => b.isActive), [blocks]);
+  const resolvedPreviewColors = useMemo(
+    () => ({
+      bg: validHexOrFallback(bgColor, THEME_PRESETS["ice-blue"].bgColor),
+      card: validHexOrFallback(cardColor, THEME_PRESETS["ice-blue"].cardColor),
+      accent: validHexOrFallback(accentColor, THEME_PRESETS["ice-blue"].accentColor),
+      text: validHexOrFallback(textColor, THEME_PRESETS["ice-blue"].textColor),
+    }),
+    [bgColor, cardColor, accentColor, textColor]
+  );
+
+  async function handleDownloadQr() {
+    if (!publicUrl || !profile?.username) return;
+    const qrSrc = `https://api.qrserver.com/v1/create-qr-code/?size=400x400&data=${encodeURIComponent(publicUrl)}`;
+    try {
+      const res = await fetch(qrSrc);
+      const blob = await res.blob();
+      const blobUrl = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = blobUrl;
+      link.download = `${profile.username}-neshvo-qr.png`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(blobUrl);
+    } catch {
+      window.open(qrSrc, "_blank", "noopener,noreferrer");
+    }
+  }
 
   function handleAvatarFileChange(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
@@ -1176,15 +1206,16 @@ export default function MyPagesBuilderPage() {
 
               <div
                 style={{
-                  backgroundColor: validHexOrFallback(bgColor, THEME_PRESETS["ice-blue"].bgColor),
-                  color: validHexOrFallback(textColor, THEME_PRESETS["ice-blue"].textColor),
+                  backgroundColor: resolvedPreviewColors.bg,
+                  color: resolvedPreviewColors.text,
                 }}
-                className="rounded-3xl border border-[#D4E3FA] p-5 min-h-[420px] flex flex-col justify-between transition-colors"
+                className="rounded-[2.25rem] border-[6px] border-[#0B152B]/10 p-5 min-h-[440px] flex flex-col justify-between transition-colors duration-200 shadow-lg"
               >
                 <div className="space-y-5">
-                  <div className="text-center space-y-1.5 pt-2">
+                  <div className="mx-auto h-1.5 w-14 rounded-full bg-current opacity-15" aria-hidden="true" />
+                  <div className="text-center space-y-1.5">
                     {avatarUrl ? (
-                      <div className="mx-auto h-16 w-16 rounded-full overflow-hidden border border-black/10 bg-white">
+                      <div className="mx-auto h-16 w-16 rounded-full overflow-hidden border-2 border-white/80 bg-white shadow-sm">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
                           src={avatarUrl}
@@ -1194,8 +1225,8 @@ export default function MyPagesBuilderPage() {
                       </div>
                     ) : (
                       <div
-                        style={{ backgroundColor: validHexOrFallback(accentColor, THEME_PRESETS["ice-blue"].accentColor) }}
-                        className="mx-auto h-16 w-16 rounded-full text-white flex items-center justify-center text-lg font-black"
+                        style={{ backgroundColor: resolvedPreviewColors.accent }}
+                        className="mx-auto h-16 w-16 rounded-full text-white flex items-center justify-center text-lg font-black shadow-sm"
                       >
                         {(displayName || "N")[0].toUpperCase()}
                       </div>
@@ -1216,42 +1247,45 @@ export default function MyPagesBuilderPage() {
                   </div>
 
                   <div className="space-y-2.5">
-                    {blocks
-                      .filter((b) => b.isActive)
-                      .map((block) => {
-                        const isFunnel = block.type === "intent_funnel";
-                        const resolvedAccent = validHexOrFallback(accentColor, THEME_PRESETS["ice-blue"].accentColor);
-                        const resolvedCard = validHexOrFallback(cardColor, THEME_PRESETS["ice-blue"].cardColor);
-                        const resolvedText = validHexOrFallback(textColor, THEME_PRESETS["ice-blue"].textColor);
-                        const showLogo =
-                          block.type === "link" || block.type === "service" || block.type === "whatsapp";
-                        return (
-                          <div
-                            key={block.id}
-                            style={
-                              isFunnel
-                                ? { backgroundColor: resolvedAccent, borderColor: resolvedAccent, color: "#FFFFFF" }
-                                : { backgroundColor: resolvedCard, borderColor: "rgba(148, 163, 184, 0.35)", color: resolvedText }
-                            }
-                            className="rounded-xl border px-3 py-2.5 text-left flex items-center gap-2.5"
-                          >
-                            {showLogo && (
-                              <PlatformLogoIcon type={block.type} title={block.title} url={block.url} size="sm" />
-                            )}
-                            <div className="min-w-0 flex-1">
-                              <div className="flex items-center justify-between gap-2">
-                                <span className="text-xs font-bold truncate">{block.title}</span>
-                                {block.type === "whatsapp" && <MessageCircle className="h-3.5 w-3.5 shrink-0" />}
-                              </div>
-                              {block.subtitle && (
-                                <p className="text-[10.5px] mt-0.5 truncate opacity-80">
-                                  {block.subtitle}
-                                </p>
-                              )}
+                    {activeBlocks.map((block) => {
+                      const isFunnel = block.type === "intent_funnel";
+                      const showLogo =
+                        block.type === "link" || block.type === "service" || block.type === "whatsapp";
+                      return (
+                        <div
+                          key={block.id}
+                          style={
+                            isFunnel
+                              ? {
+                                  backgroundColor: resolvedPreviewColors.accent,
+                                  borderColor: resolvedPreviewColors.accent,
+                                  color: "#FFFFFF",
+                                }
+                              : {
+                                  backgroundColor: resolvedPreviewColors.card,
+                                  borderColor: "rgba(148, 163, 184, 0.35)",
+                                  color: resolvedPreviewColors.text,
+                                }
+                          }
+                          className="rounded-xl border px-3 py-2.5 text-left flex items-center gap-2.5 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-xs"
+                        >
+                          {showLogo && (
+                            <PlatformLogoIcon type={block.type} title={block.title} url={block.url} size="sm" />
+                          )}
+                          <div className="min-w-0 flex-1">
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="text-xs font-bold truncate">{block.title}</span>
+                              {block.type === "whatsapp" && <MessageCircle className="h-3.5 w-3.5 shrink-0" />}
                             </div>
+                            {block.subtitle && (
+                              <p className="text-[10.5px] mt-0.5 truncate opacity-80">
+                                {block.subtitle}
+                              </p>
+                            )}
                           </div>
-                        );
-                      })}
+                        </div>
+                      );
+                    })}
                   </div>
                 </div>
 
@@ -1269,16 +1303,28 @@ export default function MyPagesBuilderPage() {
                     <span>Profile QR Code</span>
                   </div>
                   <p className="text-xs text-[#4D6699] truncate">{publicUrl}</p>
-                  <Button
-                    type="button"
-                    variant="secondary"
-                    size="sm"
-                    onClick={handleCopyUrl}
-                    className="h-8 gap-1.5 px-3 text-xs"
-                  >
-                    {copied ? <Check className="h-3.5 w-3.5 text-emerald-600" /> : <Copy className="h-3.5 w-3.5" />}
-                    <span>{copied ? "Copied link" : "Copy link"}</span>
-                  </Button>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      size="sm"
+                      onClick={handleCopyUrl}
+                      className="h-8 gap-1.5 px-3 text-xs"
+                    >
+                      {copied ? <Check className="h-3.5 w-3.5 text-emerald-600" /> : <Copy className="h-3.5 w-3.5" />}
+                      <span>{copied ? "Copied link" : "Copy link"}</span>
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      size="sm"
+                      onClick={handleDownloadQr}
+                      className="h-8 gap-1.5 px-3 text-xs"
+                    >
+                      <Download className="h-3.5 w-3.5" />
+                      <span>Download QR</span>
+                    </Button>
+                  </div>
                 </div>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
