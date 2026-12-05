@@ -453,10 +453,6 @@ export function PublicBioClient({
           >
             About this account
           </Link>
-          <span aria-hidden="true">·</span>
-          <Link href="/features" className="hover:underline hover:opacity-100">
-            More from Neshvo
-          </Link>
         </nav>
       </footer>
     </div>

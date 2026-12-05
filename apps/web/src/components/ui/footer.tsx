@@ -8,7 +8,6 @@ const PRODUCT_LINKS = [
   { label: "How to Connect", href: "/#how-to-connect" },
   { label: "Pricing", href: "/#pricing" },
   { label: "Common FAQs", href: "/#faq" },
-  { label: "Features", href: "/features" },
 ];
 
 const ACCOUNT_LINKS = [
