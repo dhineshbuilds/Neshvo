@@ -416,16 +416,48 @@ export function PublicBioClient({
         </div>
       </main>
 
-      <footer className="pt-12 text-center">
+      <footer className="pt-12 text-center space-y-3">
         <Link
           href="/"
-          className={`inline-flex items-center gap-1.5 text-xs font-semibold ${
-            isMidnight ? "text-slate-400 hover:text-white" : "text-[#4D6699] hover:text-[#0052FF]"
-          }`}
+          className="inline-flex items-center gap-1.5 text-xs font-semibold opacity-75 hover:opacity-100 transition-opacity"
         >
           <span>Made with</span>
           <span className="font-black">Neshvo</span>
         </Link>
+        <nav
+          aria-label="Profile footer"
+          className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[11px] opacity-70"
+        >
+          <Link href="/cookies" className="hover:underline hover:opacity-100">
+            Cookie Preferences
+          </Link>
+          <span aria-hidden="true">·</span>
+          <Link
+            href={`/report?username=${encodeURIComponent(profile.username)}`}
+            className="hover:underline hover:opacity-100"
+          >
+            Report
+          </Link>
+          <span aria-hidden="true">·</span>
+          <Link href="/privacy" className="hover:underline hover:opacity-100">
+            Privacy
+          </Link>
+          <span aria-hidden="true">·</span>
+          <Link href="/explore" className="hover:underline hover:opacity-100">
+            Explore
+          </Link>
+          <span aria-hidden="true">·</span>
+          <Link
+            href={`/${encodeURIComponent(profile.username)}/about`}
+            className="hover:underline hover:opacity-100"
+          >
+            About this account
+          </Link>
+          <span aria-hidden="true">·</span>
+          <Link href="/features" className="hover:underline hover:opacity-100">
+            More from Neshvo
+          </Link>
+        </nav>
       </footer>
     </div>
   );

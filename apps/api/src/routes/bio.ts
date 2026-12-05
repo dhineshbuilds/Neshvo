@@ -22,6 +22,8 @@ const RESERVED_USERNAMES = new Set([
   "privacy",
   "terms",
   "cookies",
+  "report",
+  "explore",
   "how-it-works",
   "how-to-connect",
   "api",
