@@ -109,13 +109,14 @@ export function getInstagramAuthorizeUrl(
   }
 
   const state = createSignedOAuthState(userId);
-  const configId = configIdOverride || process.env.INSTAGRAM_CONFIG_ID;
+  const configId = configIdOverride !== undefined ? configIdOverride : process.env.INSTAGRAM_CONFIG_ID;
 
   if (configId) {
     const params = new URLSearchParams({
       client_id: appId,
       redirect_uri: redirectUri,
       response_type: "code",
+      override_default_response_type: "true",
       config_id: configId,
       state,
     });
@@ -148,7 +149,8 @@ export function getInstagramAuthorizeUrl(
 export async function exchangeCodeForShortLivedToken(
   code: string,
   redirectUri: string,
-  credentials?: { appId?: string; appSecret?: string }
+  credentials?: { appId?: string; appSecret?: string },
+  useUnifiedLogin = false
 ): Promise<{ accessToken: string; userId: string }> {
   const appId = credentials?.appId || process.env.INSTAGRAM_CLIENT_ID || process.env.INSTAGRAM_APP_ID;
   const appSecret = credentials?.appSecret || process.env.INSTAGRAM_CLIENT_SECRET || process.env.INSTAGRAM_APP_SECRET;
@@ -160,8 +162,7 @@ export async function exchangeCodeForShortLivedToken(
   // Clean any #_ or trailing fragment added by Meta redirects
   const cleanCode = code.replace(/#_.*$/, "").trim();
 
-  // 1. Try direct Instagram token exchange with x-www-form-urlencoded body (standard Meta OAuth)
-  try {
+  if (!useUnifiedLogin) {
     const body = new URLSearchParams({
       client_id: appId,
       client_secret: appSecret,
@@ -169,30 +170,27 @@ export async function exchangeCodeForShortLivedToken(
       redirect_uri: redirectUri,
       code: cleanCode,
     });
-
     const res = await fetch("https://api.instagram.com/oauth/access_token", {
       method: "POST",
       headers: { "Content-Type": "application/x-www-form-urlencoded" },
       body: body.toString(),
     });
-
     const data = (await res.json()) as {
       access_token?: string;
       user_id?: string | number;
       error_message?: string;
       error?: { message: string };
     };
-
-    if (res.ok && data.access_token) {
-      return {
-        accessToken: data.access_token,
-        userId: data.user_id ? String(data.user_id) : "",
-      };
+    if (!res.ok || !data.access_token) {
+      throw new Error(data.error?.message || data.error_message || "Failed to exchange Instagram authorization code");
     }
-  } catch {
-    // Fall back to Facebook Graph API
+    return {
+      accessToken: data.access_token,
+      userId: data.user_id ? String(data.user_id) : "",
+    };
   }
-  // 2. Fallback to Facebook Graph API exchange
+
+  // Unified Login codes belong to Facebook Login for Business.
   const url = new URL("https://graph.facebook.com/v21.0/oauth/access_token");
   url.searchParams.set("client_id", appId);
   url.searchParams.set("client_secret", appSecret);

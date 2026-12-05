@@ -175,7 +175,12 @@ instagramRouter.get("/callback", async (c) => {
     const credentials = userMetaConfig
       ? { appId: userMetaConfig.appId, appSecret: userMetaConfig.appSecret }
       : undefined;
-    const shortLived = await exchangeCodeForShortLivedToken(code, redirectUri, credentials);
+    const shortLived = await exchangeCodeForShortLivedToken(
+      code,
+      redirectUri,
+      credentials,
+      Boolean(userMetaConfig ? userMetaConfig.configId : process.env.INSTAGRAM_CONFIG_ID)
+    );
     const longLived = await exchangeForLongLivedToken(shortLived.accessToken, credentials);
     const accountDetails = await getInstagramAccountDetails(longLived.accessToken, credentials);
 
