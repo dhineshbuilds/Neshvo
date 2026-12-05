@@ -37,6 +37,10 @@ interface BioProfile {
   bio: string | null;
   avatarUrl: string | null;
   theme: string;
+  bgColor: string | null;
+  cardColor: string | null;
+  accentColor: string | null;
+  textColor: string | null;
   whatsappNumber: string | null;
   upiId: string | null;
   isPublished: boolean;
@@ -66,6 +70,40 @@ interface BioEnquiry {
   createdAt: string;
 }
 
+const THEME_PRESETS: Record<
+  "ice-blue" | "minimal" | "midnight",
+  { bgColor: string; cardColor: string; accentColor: string; textColor: string }
+> = {
+  "ice-blue": {
+    bgColor: "#F4F8FF",
+    cardColor: "#FFFFFF",
+    accentColor: "#0052FF",
+    textColor: "#0B152B",
+  },
+  minimal: {
+    bgColor: "#FFFFFF",
+    cardColor: "#F8FAFC",
+    accentColor: "#0B152B",
+    textColor: "#0B152B",
+  },
+  midnight: {
+    bgColor: "#0B152B",
+    cardColor: "#15223E",
+    accentColor: "#00B8FF",
+    textColor: "#FFFFFF",
+  },
+};
+
+function validHexOrFallback(value: string, fallback: string): string {
+  return /^#[0-9A-F]{6}$/i.test(value) ? value.toUpperCase() : fallback;
+}
+
+function normalizeHexInput(raw: string): string {
+  const cleaned = raw.replace(/[^0-9a-fA-F#]/g, "").toUpperCase();
+  const withoutHashes = cleaned.replace(/#/g, "").slice(0, 6);
+  return `#${withoutHashes}`;
+}
+
 const BLOCK_TYPES = [
   { value: "link", label: "Link Button" },
   { value: "intent_funnel", label: "Smart Conversion Funnel" },
@@ -92,6 +130,10 @@ export default function MyPagesBuilderPage() {
   const [whatsappNumber, setWhatsappNumber] = useState("");
   const [upiId, setUpiId] = useState("");
   const [theme, setTheme] = useState("ice-blue");
+  const [bgColor, setBgColor] = useState(THEME_PRESETS["ice-blue"].bgColor);
+  const [cardColor, setCardColor] = useState(THEME_PRESETS["ice-blue"].cardColor);
+  const [accentColor, setAccentColor] = useState(THEME_PRESETS["ice-blue"].accentColor);
+  const [textColor, setTextColor] = useState(THEME_PRESETS["ice-blue"].textColor);
   const [isPublished, setIsPublished] = useState(true);
 
   const [blockType, setBlockType] = useState<string>("link");
@@ -122,7 +164,14 @@ export default function MyPagesBuilderPage() {
           setAvatarUrl(data.profile.avatarUrl || "");
           setWhatsappNumber(data.profile.whatsappNumber || "");
           setUpiId(data.profile.upiId || "");
-          setTheme(data.profile.theme || "ice-blue");
+          const loadedTheme = data.profile.theme || "ice-blue";
+          const preset =
+            THEME_PRESETS[loadedTheme as keyof typeof THEME_PRESETS] || THEME_PRESETS["ice-blue"];
+          setTheme(loadedTheme);
+          setBgColor(data.profile.bgColor || preset.bgColor);
+          setCardColor(data.profile.cardColor || preset.cardColor);
+          setAccentColor(data.profile.accentColor || preset.accentColor);
+          setTextColor(data.profile.textColor || preset.textColor);
           setIsPublished(data.profile.isPublished);
         }
         setBlocks(data.blocks || []);
@@ -199,6 +248,10 @@ export default function MyPagesBuilderPage() {
           whatsappNumber,
           upiId,
           theme,
+          bgColor: validHexOrFallback(bgColor, THEME_PRESETS["ice-blue"].bgColor),
+          cardColor: validHexOrFallback(cardColor, THEME_PRESETS["ice-blue"].cardColor),
+          accentColor: validHexOrFallback(accentColor, THEME_PRESETS["ice-blue"].accentColor),
+          textColor: validHexOrFallback(textColor, THEME_PRESETS["ice-blue"].textColor),
           isPublished,
         }),
       });
@@ -489,13 +542,112 @@ export default function MyPagesBuilderPage() {
                     <select
                       id="bio-theme"
                       value={theme}
-                      onChange={(e) => setTheme(e.target.value)}
+                      onChange={(e) => {
+                        const nextTheme = e.target.value;
+                        setTheme(nextTheme);
+                        const preset = THEME_PRESETS[nextTheme as keyof typeof THEME_PRESETS];
+                        if (preset) {
+                          setBgColor(preset.bgColor);
+                          setCardColor(preset.cardColor);
+                          setAccentColor(preset.accentColor);
+                          setTextColor(preset.textColor);
+                        }
+                      }}
                       className="h-10 w-full rounded-xl border border-[#D4E3FA] bg-[#F8FBFF] px-3 text-xs sm:text-sm text-[#0B152B] focus:border-[#0052FF] focus:bg-white focus:outline-none"
                     >
                       <option value="ice-blue">Ice Blue</option>
                       <option value="minimal">Minimal White</option>
                       <option value="midnight">Midnight Navy</option>
+                      <option value="custom">Custom</option>
                     </select>
+                  </div>
+                </div>
+
+                {/* 4 Brand Color Picks */}
+                <div className="rounded-xl border border-[#D4E3FA] bg-[#F8FBFF] p-3.5 space-y-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-semibold text-[#0B152B]">Brand Colors</span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const preset = THEME_PRESETS["ice-blue"];
+                        setTheme("ice-blue");
+                        setBgColor(preset.bgColor);
+                        setCardColor(preset.cardColor);
+                        setAccentColor(preset.accentColor);
+                        setTextColor(preset.textColor);
+                      }}
+                      className="text-[11px] font-semibold text-[#0052FF] hover:underline"
+                    >
+                      Reset to Ice Blue
+                    </button>
+                  </div>
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    {(
+                      [
+                        {
+                          id: "color-bg",
+                          label: "Background",
+                          value: bgColor,
+                          setter: setBgColor,
+                          fallback: THEME_PRESETS["ice-blue"].bgColor,
+                        },
+                        {
+                          id: "color-card",
+                          label: "Card / Button",
+                          value: cardColor,
+                          setter: setCardColor,
+                          fallback: THEME_PRESETS["ice-blue"].cardColor,
+                        },
+                        {
+                          id: "color-accent",
+                          label: "Accent / CTA",
+                          value: accentColor,
+                          setter: setAccentColor,
+                          fallback: THEME_PRESETS["ice-blue"].accentColor,
+                        },
+                        {
+                          id: "color-text",
+                          label: "Text",
+                          value: textColor,
+                          setter: setTextColor,
+                          fallback: THEME_PRESETS["ice-blue"].textColor,
+                        },
+                      ] as const
+                    ).map((item) => {
+                      const safePickerHex = validHexOrFallback(item.value, item.fallback);
+                      return (
+                        <div key={item.id} className="space-y-1">
+                          <label htmlFor={item.id} className="block text-[11px] font-medium text-[#4D6699]">
+                            {item.label}
+                          </label>
+                          <div className="flex items-center gap-1.5 rounded-lg border border-[#D4E3FA] bg-white px-2 h-9 focus-within:border-[#0052FF]">
+                            <input
+                              type="color"
+                              aria-label={`${item.label} color picker`}
+                              value={safePickerHex}
+                              onChange={(e) => {
+                                setTheme("custom");
+                                item.setter(e.target.value.toUpperCase());
+                              }}
+                              className="h-5 w-5 shrink-0 cursor-pointer rounded border-0 bg-transparent p-0"
+                            />
+                            <input
+                              id={item.id}
+                              type="text"
+                              value={item.value}
+                              maxLength={7}
+                              onChange={(e) => {
+                                setTheme("custom");
+                                item.setter(normalizeHexInput(e.target.value));
+                              }}
+                              placeholder={item.fallback}
+                              className="w-full min-w-0 bg-transparent font-mono text-[11px] text-[#0B152B] focus:outline-none"
+                            />
+                          </div>
+                        </div>
+                      );
+                    })}
                   </div>
                 </div>
 
@@ -703,18 +855,16 @@ export default function MyPagesBuilderPage() {
               </div>
 
               <div
-                className={`rounded-3xl border p-5 min-h-[420px] flex flex-col justify-between transition-colors ${
-                  isMidnightPreview
-                    ? "bg-[#0B152B] border-[#1E293B] text-white"
-                    : theme === "minimal"
-                    ? "bg-white border-[#E2ECFC] text-[#0B152B]"
-                    : "bg-[#F4F8FF] border-[#D4E3FA] text-[#0B152B]"
-                }`}
+                style={{
+                  backgroundColor: validHexOrFallback(bgColor, THEME_PRESETS["ice-blue"].bgColor),
+                  color: validHexOrFallback(textColor, THEME_PRESETS["ice-blue"].textColor),
+                }}
+                className="rounded-3xl border border-[#D4E3FA] p-5 min-h-[420px] flex flex-col justify-between transition-colors"
               >
                 <div className="space-y-5">
                   <div className="text-center space-y-1.5 pt-2">
                     {avatarUrl ? (
-                      <div className="mx-auto h-14 w-14 rounded-2xl overflow-hidden border border-[#D4E3FA] bg-white">
+                      <div className="mx-auto h-14 w-14 rounded-2xl overflow-hidden border border-black/10 bg-white">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
                           src={avatarUrl}
@@ -723,7 +873,10 @@ export default function MyPagesBuilderPage() {
                         />
                       </div>
                     ) : (
-                      <div className="mx-auto h-14 w-14 rounded-2xl bg-[#0052FF] text-white flex items-center justify-center text-lg font-black">
+                      <div
+                        style={{ backgroundColor: validHexOrFallback(accentColor, THEME_PRESETS["ice-blue"].accentColor) }}
+                        className="mx-auto h-14 w-14 rounded-2xl text-white flex items-center justify-center text-lg font-black"
+                      >
                         {(displayName || "N")[0].toUpperCase()}
                       </div>
                     )}
@@ -731,12 +884,12 @@ export default function MyPagesBuilderPage() {
                       {displayName || "Your Name"}
                     </h3>
                     {headline && (
-                      <p className={`text-xs ${isMidnightPreview ? "text-slate-300" : "text-[#4D6699]"}`}>
+                      <p className="text-xs opacity-75">
                         {headline}
                       </p>
                     )}
                     {bio && (
-                      <p className={`text-xs leading-relaxed ${isMidnightPreview ? "text-slate-400" : "text-[#243B6B]"}`}>
+                      <p className="text-xs leading-relaxed opacity-85">
                         {bio}
                       </p>
                     )}
@@ -745,40 +898,37 @@ export default function MyPagesBuilderPage() {
                   <div className="space-y-2.5">
                     {blocks
                       .filter((b) => b.isActive)
-                      .map((block) => (
-                        <div
-                          key={block.id}
-                          className={`rounded-xl border px-3.5 py-2.5 text-left ${
-                            block.type === "intent_funnel"
-                              ? "border-[#0052FF] bg-[#0052FF] text-white"
-                              : isMidnightPreview
-                              ? "border-white/15 bg-white/5 text-white"
-                              : "border-[#D4E3FA] bg-white text-[#0B152B]"
-                          }`}
-                        >
-                          <div className="flex items-center justify-between gap-2">
-                            <span className="text-xs font-bold truncate">{block.title}</span>
-                            {block.type === "whatsapp" && <MessageCircle className="h-3.5 w-3.5 shrink-0" />}
+                      .map((block) => {
+                        const isFunnel = block.type === "intent_funnel";
+                        const resolvedAccent = validHexOrFallback(accentColor, THEME_PRESETS["ice-blue"].accentColor);
+                        const resolvedCard = validHexOrFallback(cardColor, THEME_PRESETS["ice-blue"].cardColor);
+                        const resolvedText = validHexOrFallback(textColor, THEME_PRESETS["ice-blue"].textColor);
+                        return (
+                          <div
+                            key={block.id}
+                            style={
+                              isFunnel
+                                ? { backgroundColor: resolvedAccent, borderColor: resolvedAccent, color: "#FFFFFF" }
+                                : { backgroundColor: resolvedCard, borderColor: "rgba(148, 163, 184, 0.35)", color: resolvedText }
+                            }
+                            className="rounded-xl border px-3.5 py-2.5 text-left"
+                          >
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="text-xs font-bold truncate">{block.title}</span>
+                              {block.type === "whatsapp" && <MessageCircle className="h-3.5 w-3.5 shrink-0" />}
+                            </div>
+                            {block.subtitle && (
+                              <p className="text-[10.5px] mt-0.5 truncate opacity-80">
+                                {block.subtitle}
+                              </p>
+                            )}
                           </div>
-                          {block.subtitle && (
-                            <p
-                              className={`text-[10.5px] mt-0.5 truncate ${
-                                block.type === "intent_funnel"
-                                  ? "text-white/80"
-                                  : isMidnightPreview
-                                  ? "text-slate-300"
-                                  : "text-[#4D6699]"
-                              }`}
-                            >
-                              {block.subtitle}
-                            </p>
-                          )}
-                        </div>
-                      ))}
+                        );
+                      })}
                   </div>
                 </div>
 
-                <p className={`pt-6 text-center text-[10px] font-semibold ${isMidnightPreview ? "text-slate-400" : "text-[#4D6699]"}`}>
+                <p className="pt-6 text-center text-[10px] font-semibold opacity-65">
                   Made with Neshvo
                 </p>
               </div>

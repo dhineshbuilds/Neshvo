@@ -18,6 +18,10 @@ export interface PublicBioProfile {
   bio: string | null;
   avatarUrl: string | null;
   theme: string;
+  bgColor: string | null;
+  cardColor: string | null;
+  accentColor: string | null;
+  textColor: string | null;
   whatsappNumber: string | null;
   upiId: string | null;
 }
@@ -31,6 +35,30 @@ export interface PublicBioBlock {
   intentTag: string | null;
 }
 
+const THEME_PRESETS: Record<
+  string,
+  { bgColor: string; cardColor: string; accentColor: string; textColor: string }
+> = {
+  "ice-blue": {
+    bgColor: "#F4F8FF",
+    cardColor: "#FFFFFF",
+    accentColor: "#0052FF",
+    textColor: "#0B152B",
+  },
+  minimal: {
+    bgColor: "#FFFFFF",
+    cardColor: "#F8FAFC",
+    accentColor: "#0B152B",
+    textColor: "#0B152B",
+  },
+  midnight: {
+    bgColor: "#0B152B",
+    cardColor: "#15223E",
+    accentColor: "#00B8FF",
+    textColor: "#FFFFFF",
+  },
+};
+
 export function PublicBioClient({
   profile,
   blocks,
@@ -39,7 +67,11 @@ export function PublicBioClient({
   blocks: PublicBioBlock[];
 }) {
   const isMidnight = profile.theme === "midnight";
-  const isMinimal = profile.theme === "minimal";
+  const preset = THEME_PRESETS[profile.theme] || THEME_PRESETS["ice-blue"];
+  const resolvedBg = profile.bgColor || preset.bgColor;
+  const resolvedCard = profile.cardColor || preset.cardColor;
+  const resolvedAccent = profile.accentColor || preset.accentColor;
+  const resolvedText = profile.textColor || preset.textColor;
 
   const [selectedIntent, setSelectedIntent] = useState<string | null>(null);
   const [name, setName] = useState("");
@@ -101,25 +133,22 @@ export function PublicBioClient({
     window.setTimeout(() => setUpiCopied(false), 1800);
   }
 
-  const cardSurface = isMidnight
-    ? "border-white/15 bg-white/5 text-white hover:border-[#00B8FF]/60"
-    : "border-[#D4E3FA] bg-white text-[#0B152B] hover:border-[#0052FF]/50 shadow-2xs";
+  const cardSurfaceStyle: React.CSSProperties = {
+    backgroundColor: resolvedCard,
+    borderColor: "rgba(148, 163, 184, 0.35)",
+    color: resolvedText,
+  };
 
   return (
     <div
-      className={`min-h-screen flex flex-col justify-between px-4 py-10 sm:py-14 font-sans ${
-        isMidnight
-          ? "bg-[#0B152B] text-white"
-          : isMinimal
-          ? "bg-white text-[#0B152B]"
-          : "bg-[#F4F8FF] text-[#0B152B]"
-      }`}
+      style={{ backgroundColor: resolvedBg, color: resolvedText }}
+      className="min-h-screen flex flex-col justify-between px-4 py-10 sm:py-14 font-sans"
     >
       <main className="w-full max-w-[540px] mx-auto space-y-6">
         {/* Profile Header */}
         <header className="text-center space-y-2.5">
           {profile.avatarUrl ? (
-            <div className="mx-auto h-20 w-20 rounded-3xl overflow-hidden border border-[#D4E3FA] bg-white shadow-sm">
+            <div className="mx-auto h-20 w-20 rounded-3xl overflow-hidden border border-black/10 bg-white shadow-sm">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={profile.avatarUrl}
@@ -128,18 +157,21 @@ export function PublicBioClient({
               />
             </div>
           ) : (
-            <div className="mx-auto h-20 w-20 rounded-3xl bg-[#0052FF] text-white flex items-center justify-center text-2xl font-black shadow-sm">
+            <div
+              style={{ backgroundColor: resolvedAccent }}
+              className="mx-auto h-20 w-20 rounded-3xl text-white flex items-center justify-center text-2xl font-black shadow-sm"
+            >
               {profile.displayName[0]?.toUpperCase() || "N"}
             </div>
           )}
           <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">{profile.displayName}</h1>
           {profile.headline && (
-            <p className={`text-xs sm:text-sm font-semibold ${isMidnight ? "text-slate-300" : "text-[#4D6699]"}`}>
+            <p className="text-xs sm:text-sm font-semibold opacity-75">
               {profile.headline}
             </p>
           )}
           {profile.bio && (
-            <p className={`text-sm leading-relaxed max-w-md mx-auto ${isMidnight ? "text-slate-300" : "text-[#243B6B]"}`}>
+            <p className="text-sm leading-relaxed max-w-md mx-auto opacity-85">
               {profile.bio}
             </p>
           )}
@@ -152,9 +184,7 @@ export function PublicBioClient({
               return (
                 <h2
                   key={block.id}
-                  className={`pt-3 text-xs font-mono font-bold uppercase tracking-wider text-center ${
-                    isMidnight ? "text-slate-400" : "text-[#4D6699]"
-                  }`}
+                  className="pt-3 text-xs font-mono font-bold uppercase tracking-wider text-center opacity-70"
                 >
                   {block.title}
                 </h2>
@@ -175,12 +205,13 @@ export function PublicBioClient({
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={() => trackClick(block.id)}
-                  className={`flex items-center justify-between gap-3 rounded-2xl border px-5 py-4 transition-all ${cardSurface}`}
+                  style={cardSurfaceStyle}
+                  className="flex items-center justify-between gap-3 rounded-2xl border px-5 py-4 transition-all hover:opacity-95 shadow-2xs"
                 >
                   <div className="min-w-0">
                     <p className="text-sm font-bold">{block.title}</p>
                     {block.subtitle && (
-                      <p className={`text-xs mt-0.5 ${isMidnight ? "text-slate-300" : "text-[#4D6699]"}`}>
+                      <p className="text-xs mt-0.5 opacity-75">
                         {block.subtitle}
                       </p>
                     )}
@@ -195,7 +226,8 @@ export function PublicBioClient({
               return (
                 <div
                   key={block.id}
-                  className={`flex items-center justify-between gap-3 rounded-2xl border px-5 py-4 ${cardSurface}`}
+                  style={cardSurfaceStyle}
+                  className="flex items-center justify-between gap-3 rounded-2xl border px-5 py-4 shadow-2xs"
                 >
                   <div className="min-w-0">
                     <p className="text-sm font-bold">{block.title}</p>
@@ -207,7 +239,8 @@ export function PublicBioClient({
                       trackClick(block.id);
                       handleCopyUpi();
                     }}
-                    className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-[#0052FF] px-3 text-xs font-semibold text-white hover:bg-[#0040D1] cursor-pointer shrink-0"
+                    style={{ backgroundColor: resolvedAccent }}
+                    className="inline-flex h-8 items-center gap-1.5 rounded-lg px-3 text-xs font-semibold text-white hover:opacity-90 cursor-pointer shrink-0"
                   >
                     {upiCopied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
                     <span>{upiCopied ? "Copied" : "Copy UPI"}</span>
@@ -229,16 +262,13 @@ export function PublicBioClient({
               return (
                 <section
                   key={block.id}
-                  className={`rounded-2xl border p-5 space-y-4 ${
-                    isMidnight
-                      ? "border-[#0052FF]/40 bg-white/5 text-white"
-                      : "border-[#0052FF]/25 bg-white text-[#0B152B] shadow-xs"
-                  }`}
+                  style={cardSurfaceStyle}
+                  className="rounded-2xl border p-5 space-y-4 shadow-xs"
                 >
                   <div>
                     <h2 className="text-base font-bold">{block.title}</h2>
                     {block.type === "lead_form" && block.subtitle && (
-                      <p className={`text-xs mt-0.5 ${isMidnight ? "text-slate-300" : "text-[#4D6699]"}`}>
+                      <p className="text-xs mt-0.5 opacity-75">
                         {block.subtitle}
                       </p>
                     )}
@@ -257,13 +287,15 @@ export function PublicBioClient({
                               setSubmittedSuccess(false);
                               trackClick(block.id);
                             }}
-                            className={`rounded-xl px-3.5 py-2 text-xs font-semibold transition-colors cursor-pointer ${
+                            style={
                               active
-                                ? "bg-[#0052FF] text-white"
-                                : isMidnight
-                                ? "bg-white/10 text-white hover:bg-white/20"
-                                : "bg-[#EBF3FF] text-[#0052FF] hover:bg-[#D6E7FF]"
-                            }`}
+                                ? { backgroundColor: resolvedAccent, color: "#FFFFFF" }
+                                : {
+                                    backgroundColor: isMidnight ? "rgba(255,255,255,0.1)" : "rgba(148,163,184,0.16)",
+                                    color: resolvedText,
+                                  }
+                            }
+                            className="rounded-xl px-3.5 py-2 text-xs font-semibold transition-opacity hover:opacity-90 cursor-pointer"
                           >
                             {opt}
                           </button>
@@ -337,7 +369,8 @@ export function PublicBioClient({
                         <button
                           type="submit"
                           disabled={submitting}
-                          className="h-10 w-full rounded-xl bg-[#0052FF] hover:bg-[#0040D1] text-white text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:opacity-60"
+                          style={{ backgroundColor: resolvedAccent }}
+                          className="h-10 w-full rounded-xl hover:opacity-90 text-white text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-2 transition-opacity cursor-pointer disabled:opacity-60"
                         >
                           {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-3.5 w-3.5" />}
                           <span>{profile.whatsappNumber ? "Send & Continue to WhatsApp" : "Send Enquiry"}</span>
@@ -358,12 +391,13 @@ export function PublicBioClient({
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => trackClick(block.id)}
-                className={`flex items-center justify-between gap-3 rounded-2xl border px-5 py-4 transition-all ${cardSurface}`}
+                style={cardSurfaceStyle}
+                className="flex items-center justify-between gap-3 rounded-2xl border px-5 py-4 transition-all hover:opacity-95 shadow-2xs"
               >
                 <div className="min-w-0">
                   <p className="text-sm font-bold">{block.title}</p>
                   {block.subtitle && (
-                    <p className={`text-xs mt-0.5 ${isMidnight ? "text-slate-300" : "text-[#4D6699]"}`}>
+                    <p className="text-xs mt-0.5 opacity-75">
                       {block.subtitle}
                     </p>
                   )}

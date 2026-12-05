@@ -33,7 +33,7 @@ const RESERVED_USERNAMES = new Set([
   "setup",
 ]);
 
-const VALID_THEMES = new Set(["ice-blue", "midnight", "minimal"]);
+const VALID_THEMES = new Set(["ice-blue", "midnight", "minimal", "custom"]);
 const VALID_BLOCK_TYPES = new Set([
   "link",
   "whatsapp",
@@ -53,6 +53,10 @@ interface BioProfileRow {
   bio: string | null;
   avatarUrl: string | null;
   theme: string;
+  bgColor: string | null;
+  cardColor: string | null;
+  accentColor: string | null;
+  textColor: string | null;
   whatsappNumber: string | null;
   upiId: string | null;
   isPublished: boolean;
@@ -123,6 +127,21 @@ function sanitizeAvatarUrl(raw: unknown): string | null {
     return trimmed.length <= 250_000 ? trimmed : null;
   }
   return sanitizeSafeUrl(trimmed);
+}
+
+function sanitizeHexColor(raw: unknown): string | null {
+  if (typeof raw !== "string") return null;
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+  const withHash = trimmed.startsWith("#") ? trimmed : `#${trimmed}`;
+  if (/^#[0-9a-fA-F]{6}$/.test(withHash)) {
+    return withHash.toUpperCase();
+  }
+  if (/^#[0-9a-fA-F]{3}$/.test(withHash)) {
+    const [, r, g, b] = withHash;
+    return `#${r}${r}${g}${g}${b}${b}`.toUpperCase();
+  }
+  return null;
 }
 
 function normalizePhoneDigits(raw: unknown): string | null {
@@ -226,6 +245,10 @@ bioRouter.put("/profile", async (c) => {
     const bio = typeof body.bio === "string" ? body.bio.trim().slice(0, 500) || null : null;
     const avatarUrl = sanitizeAvatarUrl(body.avatarUrl);
     const theme = typeof body.theme === "string" && VALID_THEMES.has(body.theme) ? body.theme : "ice-blue";
+    const bgColor = sanitizeHexColor(body.bgColor);
+    const cardColor = sanitizeHexColor(body.cardColor);
+    const accentColor = sanitizeHexColor(body.accentColor);
+    const textColor = sanitizeHexColor(body.textColor);
     const whatsappNumber = normalizePhoneDigits(body.whatsappNumber);
     const upiId = typeof body.upiId === "string" ? body.upiId.trim().slice(0, 80) || null : null;
     const isPublished = typeof body.isPublished === "boolean" ? body.isPublished : true;
@@ -234,9 +257,9 @@ bioRouter.put("/profile", async (c) => {
 
     await prisma.$executeRaw`
       INSERT INTO "public"."BioProfile"
-        ("id", "userId", "username", "displayName", "headline", "bio", "avatarUrl", "theme", "whatsappNumber", "upiId", "isPublished", "views", "createdAt", "updatedAt")
+        ("id", "userId", "username", "displayName", "headline", "bio", "avatarUrl", "theme", "bgColor", "cardColor", "accentColor", "textColor", "whatsappNumber", "upiId", "isPublished", "views", "createdAt", "updatedAt")
       VALUES
-        (${id}, ${userSession.id}, ${username}, ${displayName}, ${headline}, ${bio}, ${avatarUrl}, ${theme}, ${whatsappNumber}, ${upiId}, ${isPublished}, 0, NOW(), NOW())
+        (${id}, ${userSession.id}, ${username}, ${displayName}, ${headline}, ${bio}, ${avatarUrl}, ${theme}, ${bgColor}, ${cardColor}, ${accentColor}, ${textColor}, ${whatsappNumber}, ${upiId}, ${isPublished}, 0, NOW(), NOW())
       ON CONFLICT ("userId")
       DO UPDATE SET
         "username" = EXCLUDED."username",
@@ -245,6 +268,10 @@ bioRouter.put("/profile", async (c) => {
         "bio" = EXCLUDED."bio",
         "avatarUrl" = EXCLUDED."avatarUrl",
         "theme" = EXCLUDED."theme",
+        "bgColor" = EXCLUDED."bgColor",
+        "cardColor" = EXCLUDED."cardColor",
+        "accentColor" = EXCLUDED."accentColor",
+        "textColor" = EXCLUDED."textColor",
         "whatsappNumber" = EXCLUDED."whatsappNumber",
         "upiId" = EXCLUDED."upiId",
         "isPublished" = EXCLUDED."isPublished",

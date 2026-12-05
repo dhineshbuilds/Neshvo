@@ -205,7 +205,11 @@ model BioProfile {
   headline       String?
   bio            String?      @db.Text
   avatarUrl      String?
-  theme          String       @default("ice-blue") // "ice-blue" | "midnight" | "minimal"
+  theme          String       @default("ice-blue") // "ice-blue" | "midnight" | "minimal" | "custom"
+  bgColor        String?
+  cardColor      String?
+  accentColor    String?
+  textColor      String?
   whatsappNumber String?
   upiId          String?
   isPublished    Boolean      @default(true)

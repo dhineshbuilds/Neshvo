@@ -18,7 +18,7 @@ async function fetchPublishedBio(username: string): Promise<{
   if (!/^[a-z0-9][a-z0-9_-]{2,29}$/.test(normalized)) return null;
 
   const rows = await prisma.$queryRaw<BioProfileRow[]>`
-    SELECT "id", "username", "displayName", "headline", "bio", "avatarUrl", "theme", "whatsappNumber", "upiId", "isPublished"
+    SELECT "id", "username", "displayName", "headline", "bio", "avatarUrl", "theme", "bgColor", "cardColor", "accentColor", "textColor", "whatsappNumber", "upiId", "isPublished"
     FROM "public"."BioProfile"
     WHERE "username" = ${normalized} AND "isPublished" = true
     LIMIT 1
@@ -46,6 +46,10 @@ async function fetchPublishedBio(username: string): Promise<{
       bio: row.bio,
       avatarUrl: row.avatarUrl,
       theme: row.theme,
+      bgColor: row.bgColor,
+      cardColor: row.cardColor,
+      accentColor: row.accentColor,
+      textColor: row.textColor,
       whatsappNumber: row.whatsappNumber,
       upiId: row.upiId,
     },
