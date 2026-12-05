@@ -195,13 +195,13 @@ export function PublicBioClient({
               href="/"
               aria-label="Neshvo Home"
               style={cardSurfaceStyle}
-              className="inline-flex h-9 w-9 items-center justify-center rounded-full border shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:shadow-sm active:scale-95"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-full border shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:shadow-sm active:scale-95"
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/logo/neshvo-icon.png"
                 alt="Neshvo"
-                className="h-5 w-5 rounded-md object-contain"
+                className="h-6 w-6 rounded-md object-contain"
               />
             </Link>
 
@@ -210,15 +210,17 @@ export function PublicBioClient({
               onClick={handleShareProfile}
               aria-label="Share profile"
               style={cardSurfaceStyle}
-              className="inline-flex h-9 items-center gap-1.5 rounded-full border px-3 text-xs font-semibold shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:shadow-sm active:scale-95 cursor-pointer"
+              className={`inline-flex h-10 items-center justify-center gap-1.5 rounded-full border text-xs font-semibold shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:shadow-sm active:scale-95 cursor-pointer ${
+                shareCopied ? "px-3.5" : "w-10"
+              }`}
             >
               {shareCopied ? (
                 <>
-                  <Check className="h-3.5 w-3.5 text-emerald-500" />
+                  <Check className="h-4 w-4 text-emerald-500" />
                   <span>Copied</span>
                 </>
               ) : (
-                <Share2 className="h-3.5 w-3.5 opacity-80" />
+                <Share2 className="h-4 w-4 opacity-85" />
               )}
             </button>
           </div>
