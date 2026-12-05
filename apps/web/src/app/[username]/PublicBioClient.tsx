@@ -10,6 +10,7 @@ import {
   MessageCircle,
   Send,
 } from "lucide-react";
+import { PlatformLogoIcon } from "@/components/bio/PlatformLogoIcon";
 
 export interface PublicBioProfile {
   username: string;
@@ -206,17 +207,20 @@ export function PublicBioClient({
                   rel="noopener noreferrer"
                   onClick={() => trackClick(block.id)}
                   style={cardSurfaceStyle}
-                  className="flex items-center justify-between gap-3 rounded-2xl border px-5 py-4 transition-all hover:opacity-95 shadow-2xs"
+                  className="flex items-center justify-between gap-3 rounded-2xl border px-4 py-3.5 transition-all hover:opacity-95 shadow-2xs"
                 >
-                  <div className="min-w-0">
-                    <p className="text-sm font-bold">{block.title}</p>
-                    {block.subtitle && (
-                      <p className="text-xs mt-0.5 opacity-75">
-                        {block.subtitle}
-                      </p>
-                    )}
+                  <div className="flex items-center gap-3.5 min-w-0">
+                    <PlatformLogoIcon type="whatsapp" title={block.title} url={waHref} />
+                    <div className="min-w-0">
+                      <p className="text-sm font-bold">{block.title}</p>
+                      {block.subtitle && (
+                        <p className="text-xs mt-0.5 opacity-75">
+                          {block.subtitle}
+                        </p>
+                      )}
+                    </div>
                   </div>
-                  <MessageCircle className="h-5 w-5 text-emerald-500 shrink-0" />
+                  <ArrowUpRight className="h-4 w-4 opacity-70 shrink-0" />
                 </a>
               );
             }
@@ -392,15 +396,18 @@ export function PublicBioClient({
                 rel="noopener noreferrer"
                 onClick={() => trackClick(block.id)}
                 style={cardSurfaceStyle}
-                className="flex items-center justify-between gap-3 rounded-2xl border px-5 py-4 transition-all hover:opacity-95 shadow-2xs"
+                className="flex items-center justify-between gap-3 rounded-2xl border px-4 py-3.5 transition-all hover:opacity-95 shadow-2xs"
               >
-                <div className="min-w-0">
-                  <p className="text-sm font-bold">{block.title}</p>
-                  {block.subtitle && (
-                    <p className="text-xs mt-0.5 opacity-75">
-                      {block.subtitle}
-                    </p>
-                  )}
+                <div className="flex items-center gap-3.5 min-w-0">
+                  <PlatformLogoIcon type={block.type} title={block.title} url={block.url} />
+                  <div className="min-w-0">
+                    <p className="text-sm font-bold">{block.title}</p>
+                    {block.subtitle && (
+                      <p className="text-xs mt-0.5 opacity-75">
+                        {block.subtitle}
+                      </p>
+                    )}
+                  </div>
                 </div>
                 <ArrowUpRight className="h-4 w-4 opacity-70 shrink-0" />
               </a>

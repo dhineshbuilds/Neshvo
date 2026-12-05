@@ -20,6 +20,7 @@ import {
   X,
 } from "lucide-react";
 import { AppLayout } from "@/components/AppLayout";
+import { PlatformLogoIcon } from "@/components/bio/PlatformLogoIcon";
 import { PageSkeleton } from "@/components/PageSkeleton";
 import { Button } from "@/components/ui/button";
 import {
@@ -105,6 +106,15 @@ function normalizeHexInput(raw: string): string {
   return `#${withoutHashes}`;
 }
 
+function splitWhatsappNumber(raw: string | null | undefined): { code: string; local: string } {
+  const digits = (raw || "").replace(/\D/g, "");
+  if (!digits) return { code: "91", local: "" };
+  if (digits.length > 10) {
+    return { code: digits.slice(0, digits.length - 10), local: digits.slice(-10) };
+  }
+  return { code: "91", local: digits };
+}
+
 function deriveUsernameFromDisplayName(name: string): string {
   return name
     .trim()
@@ -143,7 +153,8 @@ export default function MyPagesBuilderPage() {
     offsetX: number;
     offsetY: number;
   } | null>(null);
-  const [whatsappNumber, setWhatsappNumber] = useState("");
+  const [whatsappCountryCode, setWhatsappCountryCode] = useState("91");
+  const [whatsappLocalNumber, setWhatsappLocalNumber] = useState("");
   const [upiId, setUpiId] = useState("");
   const [theme, setTheme] = useState("ice-blue");
   const [bgColor, setBgColor] = useState(THEME_PRESETS["ice-blue"].bgColor);
@@ -186,7 +197,9 @@ export default function MyPagesBuilderPage() {
           setHeadline(data.profile.headline || "");
           setBio(data.profile.bio || "");
           setAvatarUrl(data.profile.avatarUrl || "");
-          setWhatsappNumber(data.profile.whatsappNumber || "");
+          const parsedWa = splitWhatsappNumber(data.profile.whatsappNumber);
+          setWhatsappCountryCode(parsedWa.code);
+          setWhatsappLocalNumber(parsedWa.local);
           setUpiId(data.profile.upiId || "");
           const loadedTheme = data.profile.theme || "ice-blue";
           const preset =
@@ -271,6 +284,9 @@ export default function MyPagesBuilderPage() {
 
   async function saveProfileRequest(): Promise<BioProfile | null> {
     const resolvedUsername = username.trim() || deriveUsernameFromDisplayName(displayName);
+    const combinedWhatsapp = whatsappLocalNumber.trim()
+      ? `${whatsappCountryCode.replace(/\D/g, "") || "91"}${whatsappLocalNumber.replace(/\D/g, "")}`
+      : "";
     const res = await fetch("/api/bio/profile", {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
@@ -280,7 +296,7 @@ export default function MyPagesBuilderPage() {
         headline,
         bio,
         avatarUrl: avatarUrl.trim() || null,
-        whatsappNumber,
+        whatsappNumber: combinedWhatsapp,
         upiId,
         theme,
         bgColor: validHexOrFallback(bgColor, THEME_PRESETS["ice-blue"].bgColor),
@@ -703,22 +719,37 @@ export default function MyPagesBuilderPage() {
                   />
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                  <div>
+                <div className="grid grid-cols-1 sm:grid-cols-12 gap-4">
+                  <div className="sm:col-span-5">
                     <label htmlFor="bio-whatsapp" className="block text-xs font-semibold text-[#0B152B] mb-1.5">
-                      WhatsApp (with country code)
+                      WhatsApp Number
                     </label>
-                    <input
-                      id="bio-whatsapp"
-                      type="text"
-                      inputMode="numeric"
-                      value={whatsappNumber}
-                      onChange={(e) => setWhatsappNumber(e.target.value.replace(/\D/g, "").slice(0, 15))}
-                      placeholder="919876543210"
-                      className="h-10 w-full rounded-xl border border-[#D4E3FA] bg-[#F8FBFF] px-3.5 font-mono text-xs text-[#0B152B] focus:border-[#0052FF] focus:bg-white focus:outline-none"
-                    />
+                    <div className="flex items-center gap-2">
+                      <div className="flex items-center rounded-xl border border-[#D4E3FA] bg-[#F8FBFF] px-2.5 h-10 w-20 shrink-0 focus-within:border-[#0052FF] focus-within:bg-white">
+                        <span className="text-xs font-mono text-[#4D6699] mr-0.5">+</span>
+                        <input
+                          id="bio-whatsapp-code"
+                          aria-label="Country code"
+                          type="text"
+                          inputMode="numeric"
+                          value={whatsappCountryCode}
+                          onChange={(e) => setWhatsappCountryCode(e.target.value.replace(/\D/g, "").slice(0, 4))}
+                          placeholder="91"
+                          className="w-full bg-transparent font-mono text-xs text-[#0B152B] focus:outline-none"
+                        />
+                      </div>
+                      <input
+                        id="bio-whatsapp"
+                        type="text"
+                        inputMode="numeric"
+                        value={whatsappLocalNumber}
+                        onChange={(e) => setWhatsappLocalNumber(e.target.value.replace(/\D/g, "").slice(0, 12))}
+                        placeholder="9025873422"
+                        className="h-10 w-full min-w-0 rounded-xl border border-[#D4E3FA] bg-[#F8FBFF] px-3.5 font-mono text-xs text-[#0B152B] focus:border-[#0052FF] focus:bg-white focus:outline-none"
+                      />
+                    </div>
                   </div>
-                  <div>
+                  <div className="sm:col-span-4">
                     <label htmlFor="bio-upi" className="block text-xs font-semibold text-[#0B152B] mb-1.5">
                       UPI ID (Optional)
                     </label>
@@ -731,7 +762,7 @@ export default function MyPagesBuilderPage() {
                       className="h-10 w-full rounded-xl border border-[#D4E3FA] bg-[#F8FBFF] px-3.5 font-mono text-xs text-[#0B152B] focus:border-[#0052FF] focus:bg-white focus:outline-none"
                     />
                   </div>
-                  <div>
+                  <div className="sm:col-span-3">
                     <label htmlFor="bio-theme" className="block text-xs font-semibold text-[#0B152B] mb-1.5">
                       Theme
                     </label>
@@ -935,16 +966,21 @@ export default function MyPagesBuilderPage() {
                         className="rounded-xl border border-[#D4E3FA] bg-white px-3.5 py-2.5 space-y-3"
                       >
                         <div className="flex items-center justify-between gap-3">
-                          <div className="min-w-0 flex-1">
-                            <div className="flex items-center gap-2">
-                              <span className="rounded bg-[#EBF3FF] px-2 py-0.5 text-[10px] font-semibold uppercase text-[#0052FF]">
-                                {block.type.replace("_", " ")}
-                              </span>
-                              <p className="truncate text-sm font-semibold text-[#0B152B]">{block.title}</p>
-                            </div>
-                            {(block.subtitle || block.url) && (
-                              <p className="truncate text-xs text-[#4D6699] mt-0.5">{block.url || block.subtitle}</p>
+                          <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                            {(block.type === "link" || block.type === "service" || block.type === "whatsapp") && (
+                              <PlatformLogoIcon type={block.type} title={block.title} url={block.url} size="sm" />
                             )}
+                            <div className="min-w-0 flex-1">
+                              <div className="flex items-center gap-2">
+                                <span className="rounded bg-[#EBF3FF] px-2 py-0.5 text-[10px] font-semibold uppercase text-[#0052FF]">
+                                  {block.type.replace("_", " ")}
+                                </span>
+                                <p className="truncate text-sm font-semibold text-[#0B152B]">{block.title}</p>
+                              </div>
+                              {(block.subtitle || block.url) && (
+                                <p className="truncate text-xs text-[#4D6699] mt-0.5">{block.url || block.subtitle}</p>
+                              )}
+                            </div>
                           </div>
 
                           <div className="flex items-center gap-1.5 shrink-0">
@@ -1187,6 +1223,8 @@ export default function MyPagesBuilderPage() {
                         const resolvedAccent = validHexOrFallback(accentColor, THEME_PRESETS["ice-blue"].accentColor);
                         const resolvedCard = validHexOrFallback(cardColor, THEME_PRESETS["ice-blue"].cardColor);
                         const resolvedText = validHexOrFallback(textColor, THEME_PRESETS["ice-blue"].textColor);
+                        const showLogo =
+                          block.type === "link" || block.type === "service" || block.type === "whatsapp";
                         return (
                           <div
                             key={block.id}
@@ -1195,17 +1233,22 @@ export default function MyPagesBuilderPage() {
                                 ? { backgroundColor: resolvedAccent, borderColor: resolvedAccent, color: "#FFFFFF" }
                                 : { backgroundColor: resolvedCard, borderColor: "rgba(148, 163, 184, 0.35)", color: resolvedText }
                             }
-                            className="rounded-xl border px-3.5 py-2.5 text-left"
+                            className="rounded-xl border px-3 py-2.5 text-left flex items-center gap-2.5"
                           >
-                            <div className="flex items-center justify-between gap-2">
-                              <span className="text-xs font-bold truncate">{block.title}</span>
-                              {block.type === "whatsapp" && <MessageCircle className="h-3.5 w-3.5 shrink-0" />}
-                            </div>
-                            {block.subtitle && (
-                              <p className="text-[10.5px] mt-0.5 truncate opacity-80">
-                                {block.subtitle}
-                              </p>
+                            {showLogo && (
+                              <PlatformLogoIcon type={block.type} title={block.title} url={block.url} size="sm" />
                             )}
+                            <div className="min-w-0 flex-1">
+                              <div className="flex items-center justify-between gap-2">
+                                <span className="text-xs font-bold truncate">{block.title}</span>
+                                {block.type === "whatsapp" && <MessageCircle className="h-3.5 w-3.5 shrink-0" />}
+                              </div>
+                              {block.subtitle && (
+                                <p className="text-[10.5px] mt-0.5 truncate opacity-80">
+                                  {block.subtitle}
+                                </p>
+                              )}
+                            </div>
                           </div>
                         );
                       })}
