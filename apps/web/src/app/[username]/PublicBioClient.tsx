@@ -166,39 +166,62 @@ export function PublicBioClient({
   return (
     <div
       style={{ backgroundColor: resolvedBg, color: resolvedText }}
-      className="relative min-h-screen flex flex-col justify-between px-4 py-8 sm:py-12 font-sans overflow-x-hidden"
+      className="relative min-h-screen sm:py-8 sm:px-4 font-sans overflow-x-hidden"
     >
-      {/* Subtle ambient top glow */}
+      {/* Dimmed desktop outer backdrop so the centered box stands out */}
       <div
         aria-hidden="true"
-        style={{
-          background: `radial-gradient(ellipse 65% 45% at 50% 0%, ${resolvedAccent}22 0%, transparent 75%)`,
-        }}
-        className="pointer-events-none fixed inset-x-0 top-0 h-80 z-0"
+        className="hidden sm:block pointer-events-none fixed inset-0 bg-slate-950/[0.16] z-0"
       />
 
-      <main className="relative z-10 w-full max-w-[540px] mx-auto space-y-6">
-        {/* Top Share Pill */}
-        <div className="flex justify-end animate-bio-fade-up">
-          <button
-            type="button"
-            onClick={handleShareProfile}
-            style={cardSurfaceStyle}
-            className="inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-[11px] font-semibold shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:shadow-sm active:scale-95 cursor-pointer"
-          >
-            {shareCopied ? (
-              <>
-                <Check className="h-3 w-3 text-emerald-500" />
-                <span>Link copied</span>
-              </>
-            ) : (
-              <>
-                <Share2 className="h-3 w-3 opacity-80" />
-                <span>Share</span>
-              </>
-            )}
-          </button>
-        </div>
+      {/* Centered Bio Box */}
+      <div
+        style={{ backgroundColor: resolvedBg, color: resolvedText }}
+        className="relative z-10 w-full sm:max-w-[580px] mx-auto min-h-screen sm:min-h-[calc(100vh-4rem)] sm:rounded-[28px] sm:shadow-[0_24px_60px_-15px_rgba(11,21,43,0.25)] sm:border sm:border-black/[0.06] px-4 py-6 sm:px-8 sm:py-8 flex flex-col justify-between overflow-hidden"
+      >
+        {/* Subtle ambient top glow inside the box */}
+        <div
+          aria-hidden="true"
+          style={{
+            background: `radial-gradient(ellipse 75% 45% at 50% 0%, ${resolvedAccent}22 0%, transparent 75%)`,
+          }}
+          className="pointer-events-none absolute inset-x-0 top-0 h-72 z-0"
+        />
+
+        <main className="relative z-10 w-full space-y-6">
+          {/* Top Action Row (Brand left, Share right) */}
+          <div className="flex items-center justify-between animate-bio-fade-up">
+            <Link
+              href="/"
+              aria-label="Neshvo Home"
+              style={cardSurfaceStyle}
+              className="inline-flex h-9 w-9 items-center justify-center rounded-full border shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:shadow-sm active:scale-95"
+            >
+              <span
+                style={{ backgroundColor: resolvedAccent }}
+                className="h-5 w-5 rounded-md text-white text-[11px] font-black flex items-center justify-center"
+              >
+                N
+              </span>
+            </Link>
+
+            <button
+              type="button"
+              onClick={handleShareProfile}
+              aria-label="Share profile"
+              style={cardSurfaceStyle}
+              className="inline-flex h-9 items-center gap-1.5 rounded-full border px-3 text-xs font-semibold shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:shadow-sm active:scale-95 cursor-pointer"
+            >
+              {shareCopied ? (
+                <>
+                  <Check className="h-3.5 w-3.5 text-emerald-500" />
+                  <span>Copied</span>
+                </>
+              ) : (
+                <Share2 className="h-3.5 w-3.5 opacity-80" />
+              )}
+            </button>
+          </div>
 
         {/* Profile Header */}
         <header className="text-center space-y-2.5 animate-bio-fade-up">
@@ -481,14 +504,16 @@ export function PublicBioClient({
         </div>
       </main>
 
-      <footer className="pt-12 text-center space-y-3">
-        <Link
-          href="/"
-          className="inline-flex items-center gap-1.5 text-xs font-semibold opacity-75 hover:opacity-100 transition-opacity"
-        >
-          <span>Made with</span>
-          <span className="font-black">Neshvo</span>
-        </Link>
+      <footer className="relative z-10 pt-10 text-center space-y-4">
+        <div>
+          <Link
+            href="/pages"
+            className="inline-flex items-center gap-1.5 rounded-full bg-white text-[#0B152B] px-5 py-2.5 text-xs font-bold shadow-md hover:shadow-lg hover:-translate-y-0.5 active:scale-95 transition-all duration-200"
+          >
+            <span>Get your own</span>
+            <span className="font-black text-[#0052FF]">Neshvo</span>
+          </Link>
+        </div>
         <nav
           aria-label="Profile footer"
           className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[11px] opacity-70"
@@ -520,6 +545,7 @@ export function PublicBioClient({
           </Link>
         </nav>
       </footer>
+      </div>
     </div>
   );
 }
