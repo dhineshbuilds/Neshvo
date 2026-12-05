@@ -119,7 +119,7 @@ function InstagramContent() {
     keyword?: string;
   } | null>(null);
 
-  const fetchData = async (manual = false) => {
+  const fetchData = async (manual = false, preserveError = false) => {
     if (manual) setRefreshing(true);
     try {
       const [connRes, autoRes] = await Promise.all([
@@ -136,13 +136,17 @@ function InstagramContent() {
         setAutomations(autoData.automations || []);
       }
       if (!connRes.ok || !autoRes.ok) {
-        setError("We couldn’t load your replies. Refresh the page to try again.");
+        if (!preserveError) {
+          setError("We couldn’t load your replies. Refresh the page to try again.");
+        }
       } else {
-        setError(null);
+        if (!preserveError) setError(null);
         setLastUpdated(new Date());
       }
     } catch {
-      setError("We couldn’t load your replies. Check your connection and refresh the page.");
+      if (!preserveError) {
+        setError("We couldn’t load your replies. Check your connection and refresh the page.");
+      }
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -150,22 +154,25 @@ function InstagramContent() {
   };
 
   useEffect(() => {
+    let hasUrlError = false;
     if (typeof window !== "undefined") {
       const params = new URLSearchParams(window.location.search);
       const urlError = params.get("error");
       const urlSuccess = params.get("success");
+      const urlConnected = params.get("connected");
       if (urlError) {
+        hasUrlError = true;
         setError(decodeURIComponent(urlError));
       }
-      if (urlSuccess === "connected") {
+      if (urlSuccess === "connected" || urlConnected === "true") {
         showSuccessToast("Instagram connected successfully!");
       }
-      if (urlError || urlSuccess) {
+      if (urlError || urlSuccess || urlConnected) {
         const cleanUrl = window.location.pathname;
         window.history.replaceState({}, "", cleanUrl);
       }
     }
-    fetchData();
+    fetchData(false, hasUrlError);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
