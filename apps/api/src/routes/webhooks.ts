@@ -39,9 +39,7 @@ webhooksRouter.post("/instagram/:userId", async (c) => {
     const rawBody = await c.req.text();
     const signature = c.req.header("x-hub-signature-256") ?? null;
     const config = await getMetaAppConfigForUser(userId);
-    const extraSecrets = config?.appSecret ? [config.appSecret] : [];
-
-    if (!verifyWebhookSignature(rawBody, signature, extraSecrets)) {
+    if (!config?.appSecret || !verifyWebhookSignature(rawBody, signature, [config.appSecret], false)) {
       return c.json({ received: true }, 200);
     }
 
@@ -53,13 +51,13 @@ webhooksRouter.post("/instagram/:userId", async (c) => {
     }
 
     if (process.env.VERCEL) {
-      await processWebhookPayload(payload).catch((err) => {
+      await processWebhookPayload(payload, userId).catch((err) => {
         console.error("[Webhook Vercel] Error processing payload:", err);
       });
     } else {
       setImmediate(() => {
         Promise.resolve()
-          .then(() => processWebhookPayload(payload))
+          .then(() => processWebhookPayload(payload, userId))
           .catch((err) => {
             console.error("[Webhook Background] Error processing payload:", err);
           });

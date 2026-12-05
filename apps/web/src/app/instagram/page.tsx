@@ -27,7 +27,6 @@ import {
   Zap,
 } from "lucide-react";
 import { AppLayout } from "@/components/AppLayout";
-import { MetaAppSetupCard } from "@/components/MetaAppSetupCard";
 import { Button } from "@/components/ui/button";
 import { useAuthStore } from "@/lib/auth-store";
 import { authClient } from "@/lib/neon";
@@ -98,8 +97,6 @@ function InstagramContent() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [connecting, setConnecting] = useState(false);
-  const [apiConfigured, setApiConfigured] = useState<boolean | null>(null);
-  const [showApiSettings, setShowApiSettings] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
@@ -388,16 +385,12 @@ function InstagramContent() {
               </Button>
               {connection && (
                 <>
-                  <Button
-                    type="button"
-                    variant="secondary"
-                    size="sm"
-                    onClick={() => setShowApiSettings((prev) => !prev)}
-                    className="h-9 gap-2 px-3.5"
-                  >
-                    <KeyRound className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span className="hidden sm:inline">{showApiSettings ? "Hide API settings" : "API settings"}</span>
-                  </Button>
+                  <Link href="/instagram/setup">
+                    <Button type="button" variant="secondary" size="sm" className="h-9 gap-2 px-3.5">
+                      <KeyRound className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span className="hidden sm:inline">API setup</span>
+                    </Button>
+                  </Link>
                   <Link href="/instagram/create/new?step=1">
                     <Button size="sm" className="h-9 gap-2 px-3.5">
                       <Plus className="h-4 w-4" aria-hidden="true" />
@@ -425,44 +418,32 @@ function InstagramContent() {
         )}
 
         {!connection ? (
-          <>
-            <MetaAppSetupCard
-              onConfiguredChange={(configured) => {
-                setApiConfigured(configured);
-                if (configured && error?.toLowerCase().includes("meta app")) {
-                  setError(null);
-                }
-              }}
-            />
-
-            <SignalPanel>
-              <div className="flex flex-col justify-center gap-4 p-6 sm:p-7">
-                <div className="space-y-1.5">
-                  <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-[#0B152B]">
-                    Connect your Instagram
-                  </h2>
-                  <p className="max-w-xl text-sm leading-relaxed text-[#4D6699]">
-                    Authorize your Instagram Creator or Business account to start replying to comments and DMs.
-                  </p>
-                </div>
-                <div>
-                  <Button
-                    onClick={handleConnectInstagram}
-                    disabled={connecting || apiConfigured === false}
-                    className="gap-2"
-                  >
-                    {connecting ? "Connecting…" : apiConfigured === false ? "Save Meta App ID above first" : "Connect Instagram"}
-                    {!connecting && apiConfigured !== false && <ArrowUpRight className="h-4 w-4" aria-hidden="true" />}
-                  </Button>
-                </div>
+          <SignalPanel>
+            <div className="flex flex-col justify-center gap-4 p-6 sm:p-7">
+              <div className="space-y-1.5">
+                <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-[#0B152B]">
+                  Connect your Instagram
+                </h2>
+                <p className="max-w-xl text-sm leading-relaxed text-[#4D6699]">
+                  Authorize your Instagram Creator or Business account to start replying to comments and DMs.
+                </p>
               </div>
-            </SignalPanel>
-          </>
+              <div className="flex flex-wrap items-center gap-3">
+                <Button onClick={handleConnectInstagram} disabled={connecting} className="gap-2">
+                  {connecting ? "Connecting…" : "Connect Instagram"}
+                  {!connecting && <ArrowUpRight className="h-4 w-4" aria-hidden="true" />}
+                </Button>
+                <Link href="/instagram/setup">
+                  <Button type="button" variant="secondary" className="gap-2">
+                    <KeyRound className="h-4 w-4" aria-hidden="true" />
+                    Meta API Setup
+                  </Button>
+                </Link>
+              </div>
+            </div>
+          </SignalPanel>
         ) : (
           <>
-            {showApiSettings && (
-              <MetaAppSetupCard onConfiguredChange={setApiConfigured} />
-            )}
             <div className="signal-panel signal-strip signal-strip--four" role="group" aria-label="Automation summary">
               <SignalCell label="Active rules" value={activeCount} hint="listening now" tone="violet" />
               <SignalCell label="Paused" value={pausedCount} hint="not responding" tone="white" />

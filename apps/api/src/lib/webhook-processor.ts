@@ -8,13 +8,12 @@ import { sendPrivateReply, sendPublicReply } from "./instagram";
 export function verifyWebhookSignature(
   rawBody: string,
   signatureHeader: string | null,
-  extraSecrets: string[] = []
+  extraSecrets: string[] = [],
+  includeGlobalSecrets = true
 ): boolean {
   const secrets = [
     ...extraSecrets,
-    process.env.META_APP_SECRET,
-    process.env.INSTAGRAM_APP_SECRET,
-    process.env.INSTAGRAM_CLIENT_SECRET,
+    ...(includeGlobalSecrets ? [process.env.META_APP_SECRET, process.env.INSTAGRAM_APP_SECRET, process.env.INSTAGRAM_CLIENT_SECRET] : []),
   ].filter(Boolean) as string[];
 
   if (secrets.length === 0) {
@@ -164,7 +163,8 @@ export function testKeywordMatch(
  */
 export async function processCommentEvent(
   igAccountId: string,
-  change: WebhookCommentChange
+  change: WebhookCommentChange,
+  userId?: string
 ): Promise<void> {
   const commentId = change.id;
   const commenterId = change.from?.id;
@@ -182,12 +182,13 @@ export async function processCommentEvent(
     where: {
       OR: [{ igUserId: igAccountId }, { id: igAccountId }],
       status: "active",
+      ...(userId ? { userId } : {}),
     },
   });
 
   if (!connection && mediaId) {
     const autoWithConn = await prisma.automation.findFirst({
-      where: { mediaId, isActive: true },
+      where: { mediaId, isActive: true, ...(userId ? { connection: { userId } } : {}) },
       include: { connection: true },
     });
     if (autoWithConn?.connection) {
@@ -377,7 +378,7 @@ export async function processCommentEvent(
 /**
  * Top-level processor for incoming webhook payload.
  */
-export async function processWebhookPayload(payload: WebhookPayload): Promise<void> {
+export async function processWebhookPayload(payload: WebhookPayload, userId?: string): Promise<void> {
   if (payload.object !== "instagram" || !Array.isArray(payload.entry)) {
     return;
   }
@@ -390,7 +391,7 @@ export async function processWebhookPayload(payload: WebhookPayload): Promise<vo
     if (entry.changes && Array.isArray(entry.changes)) {
       for (const change of entry.changes) {
         if (change.field === "comments" && change.value) {
-          await processCommentEvent(igAccountId, change.value);
+          await processCommentEvent(igAccountId, change.value, userId);
         }
       }
     }
@@ -398,7 +399,7 @@ export async function processWebhookPayload(payload: WebhookPayload): Promise<vo
     // 2. Process Instagram Direct Messages, story mentions & quick replies
     if (entry.messaging && Array.isArray(entry.messaging)) {
       for (const msgItem of entry.messaging) {
-        await processDirectMessageEvent(igAccountId, msgItem);
+        await processDirectMessageEvent(igAccountId, msgItem, userId);
       }
     }
   }
@@ -409,7 +410,8 @@ export async function processWebhookPayload(payload: WebhookPayload): Promise<vo
  */
 export async function processDirectMessageEvent(
   igAccountId: string,
-  item: WebhookMessagingItem
+  item: WebhookMessagingItem,
+  userId?: string
 ): Promise<void> {
   // Ignore echoes sent by our own business account
   if (item.message?.is_echo) {
@@ -447,6 +449,7 @@ export async function processDirectMessageEvent(
         ...(recipientId ? [{ igUserId: recipientId }] : []),
       ],
       status: "active",
+      ...(userId ? { userId } : {}),
     },
   });
 

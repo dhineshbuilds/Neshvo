@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { afterEach, test } from "node:test";
-import { exchangeCodeForShortLivedToken, getInstagramAuthorizeUrl, getInstagramAccountDetails } from "./instagram";
+import { exchangeCodeForShortLivedToken, exchangeForLongLivedToken, getInstagramAuthorizeUrl, getInstagramAccountDetails } from "./instagram";
 
 const originalFetch = globalThis.fetch;
 const originalSecret = process.env.NEXTAUTH_SECRET;
@@ -93,4 +93,35 @@ test("Instagram Login exchanges its code only with Instagram", async () => {
   });
   assert.deepEqual(token, { accessToken: "instagram-token", userId: "42" });
   assert.deepEqual(requests, ["https://api.instagram.com/oauth/access_token"]);
+});
+
+test("Unified Login preserves a nonexpiring Facebook token without trying Instagram exchange", async () => {
+  const requests: string[] = [];
+  globalThis.fetch = async (input) => {
+    requests.push(String(input));
+    return Response.json({ access_token: "system-user-token", expires_in: 0 });
+  };
+  const result = await exchangeForLongLivedToken("short-token", {
+    appId: "12345678", appSecret: "test-secret",
+  }, true);
+  assert.deepEqual(result, { accessToken: "system-user-token", expiresIn: null });
+  assert.equal(requests.length, 1);
+  assert.equal(new URL(requests[0]).hostname, "graph.facebook.com");
+});
+
+test("Unified Login verifies a token when Facebook does not exchange it", async () => {
+  const requests: string[] = [];
+  globalThis.fetch = async (input) => {
+    const url = new URL(String(input));
+    requests.push(url.pathname);
+    if (url.pathname.endsWith("/debug_token")) {
+      return Response.json({ data: { is_valid: true, expires_at: 0 } });
+    }
+    return Response.json({ error: { message: "Already long lived" } }, { status: 400 });
+  };
+  const result = await exchangeForLongLivedToken("existing-token", {
+    appId: "12345678", appSecret: "test-secret",
+  }, true);
+  assert.deepEqual(result, { accessToken: "existing-token", expiresIn: null });
+  assert.equal(requests.length, 2);
 });

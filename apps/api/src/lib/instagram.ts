@@ -1,6 +1,7 @@
 import crypto from "crypto";
 import { encryptToken, decryptToken } from "./crypto";
 import { prisma } from "./prisma";
+import { getMetaAppConfigForUser } from "./meta-app-config";
 
 const GRAPH_API_VERSION = "v21.0";
 const GRAPH_BASE = "https://graph.instagram.com";
@@ -223,8 +224,9 @@ export async function exchangeCodeForShortLivedToken(
  */
 export async function exchangeForLongLivedToken(
   shortLivedToken: string,
-  credentials?: { appId?: string; appSecret?: string }
-): Promise<{ accessToken: string; expiresIn: number }> {
+  credentials?: { appId?: string; appSecret?: string },
+  useUnifiedLogin = false
+): Promise<{ accessToken: string; expiresIn: number | null }> {
   const appId = credentials?.appId || process.env.INSTAGRAM_CLIENT_ID || process.env.INSTAGRAM_APP_ID;
   const appSecret = credentials?.appSecret || process.env.INSTAGRAM_CLIENT_SECRET || process.env.INSTAGRAM_APP_SECRET;
 
@@ -233,7 +235,7 @@ export async function exchangeForLongLivedToken(
   }
 
   // 1. Direct Instagram Graph API exchange
-  try {
+  if (!useUnifiedLogin) try {
     const url = new URL("https://graph.instagram.com/access_token");
     url.searchParams.set("grant_type", "ig_exchange_token");
     url.searchParams.set("client_secret", appSecret);
@@ -273,14 +275,33 @@ export async function exchangeForLongLivedToken(
     if (res.ok && data.access_token) {
       return {
         accessToken: data.access_token,
-        expiresIn: data.expires_in ?? 5184000,
+        expiresIn: useUnifiedLogin ? (data.expires_in || null) : (data.expires_in ?? 5184000),
       };
     }
   }
 
+  if (useUnifiedLogin && appId) {
+    const url = new URL("https://graph.facebook.com/v21.0/debug_token");
+    url.searchParams.set("input_token", shortLivedToken);
+    url.searchParams.set("access_token", `${appId}|${appSecret}`);
+    const res = await fetch(url.toString());
+    const data = (await res.json()) as { data?: { is_valid?: boolean; expires_at?: number } };
+    if (!res.ok || !data.data?.is_valid) {
+      throw new Error("Could not verify the Meta access token. Please reconnect Instagram.");
+    }
+    const expiresAt = data.data.expires_at || 0;
+    if (expiresAt && expiresAt * 1000 <= Date.now()) {
+      throw new Error("Meta access token has expired. Please reconnect Instagram.");
+    }
+    return {
+      accessToken: shortLivedToken,
+      expiresIn: expiresAt ? Math.max(1, expiresAt - Math.floor(Date.now() / 1000)) : null,
+    };
+  }
+
   return {
     accessToken: shortLivedToken,
-    expiresIn: 5184000,
+    expiresIn: useUnifiedLogin ? null : 5184000,
   };
 }
 
@@ -935,8 +956,11 @@ export async function refreshExpiringTokens(): Promise<{
   for (const conn of connections) {
     try {
       const currentToken = decryptToken(conn.accessToken);
-      const updated = await refreshLongLivedToken(currentToken);
-      const newExpiresAt = new Date(Date.now() + updated.expiresIn * 1000);
+      const config = await getMetaAppConfigForUser(conn.userId);
+      const updated = config?.configId
+        ? await exchangeForLongLivedToken(currentToken, config, true)
+        : await refreshLongLivedToken(currentToken);
+      const newExpiresAt = updated.expiresIn ? new Date(Date.now() + updated.expiresIn * 1000) : null;
 
       await prisma.instagramConnection.update({
         where: { id: conn.id },

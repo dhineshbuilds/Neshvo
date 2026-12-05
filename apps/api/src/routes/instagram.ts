@@ -185,11 +185,11 @@ instagramRouter.get("/callback", async (c) => {
       credentials,
       Boolean(userMetaConfig ? userMetaConfig.configId : process.env.INSTAGRAM_CONFIG_ID)
     );
-    const longLived = await exchangeForLongLivedToken(shortLived.accessToken, credentials);
+    const longLived = await exchangeForLongLivedToken(shortLived.accessToken, credentials, Boolean(credentials?.isUnifiedLogin));
     const accountDetails = await getInstagramAccountDetails(longLived.accessToken, credentials);
 
     const encryptedToken = encryptToken(longLived.accessToken);
-    const tokenExpiresAt = new Date(Date.now() + longLived.expiresIn * 1000);
+    const tokenExpiresAt = longLived.expiresIn ? new Date(Date.now() + longLived.expiresIn * 1000) : null;
 
     await prisma.instagramConnection.upsert({
       where: { igUserId: accountDetails.id },
