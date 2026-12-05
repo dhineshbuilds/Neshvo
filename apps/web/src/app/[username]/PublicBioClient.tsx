@@ -118,9 +118,20 @@ export function PublicBioClient({
       <main className="w-full max-w-[540px] mx-auto space-y-6">
         {/* Profile Header */}
         <header className="text-center space-y-2.5">
-          <div className="mx-auto h-20 w-20 rounded-3xl bg-[#0052FF] text-white flex items-center justify-center text-2xl font-black shadow-sm">
-            {profile.displayName[0]?.toUpperCase() || "N"}
-          </div>
+          {profile.avatarUrl ? (
+            <div className="mx-auto h-20 w-20 rounded-3xl overflow-hidden border border-[#D4E3FA] bg-white shadow-sm">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={profile.avatarUrl}
+                alt={profile.displayName}
+                className="h-full w-full object-cover"
+              />
+            </div>
+          ) : (
+            <div className="mx-auto h-20 w-20 rounded-3xl bg-[#0052FF] text-white flex items-center justify-center text-2xl font-black shadow-sm">
+              {profile.displayName[0]?.toUpperCase() || "N"}
+            </div>
+          )}
           <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">{profile.displayName}</h1>
           {profile.headline && (
             <p className={`text-xs sm:text-sm font-semibold ${isMidnight ? "text-slate-300" : "text-[#4D6699]"}`}>

@@ -15,6 +15,8 @@ import {
   Plus,
   QrCode,
   Trash2,
+  Upload,
+  X,
 } from "lucide-react";
 import { AppLayout } from "@/components/AppLayout";
 import { PageSkeleton } from "@/components/PageSkeleton";
@@ -86,6 +88,7 @@ export default function MyPagesBuilderPage() {
   const [displayName, setDisplayName] = useState("");
   const [headline, setHeadline] = useState("");
   const [bio, setBio] = useState("");
+  const [avatarUrl, setAvatarUrl] = useState("");
   const [whatsappNumber, setWhatsappNumber] = useState("");
   const [upiId, setUpiId] = useState("");
   const [theme, setTheme] = useState("ice-blue");
@@ -116,6 +119,7 @@ export default function MyPagesBuilderPage() {
           setDisplayName(data.profile.displayName);
           setHeadline(data.profile.headline || "");
           setBio(data.profile.bio || "");
+          setAvatarUrl(data.profile.avatarUrl || "");
           setWhatsappNumber(data.profile.whatsappNumber || "");
           setUpiId(data.profile.upiId || "");
           setTheme(data.profile.theme || "ice-blue");
@@ -131,6 +135,52 @@ export default function MyPagesBuilderPage() {
   const publicUrl = profile?.username ? `${origin}/${profile.username}` : "";
   const totalClicks = blocks.reduce((sum, b) => sum + b.clicks, 0);
 
+  function handleAvatarFileChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+
+    if (!/^image\/(png|jpeg|jpg|webp|gif)$/i.test(file.type)) {
+      setError("Please upload a PNG, JPG, WebP, or GIF image.");
+      return;
+    }
+
+    setError(null);
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const maxSide = 320;
+        const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+        const width = Math.max(1, Math.round(img.width * scale));
+        const height = Math.max(1, Math.round(img.height * scale));
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) return;
+        ctx.drawImage(img, 0, 0, width, height);
+
+        const preferredMime = file.type === "image/png" ? "image/png" : "image/jpeg";
+        let output = canvas.toDataURL(preferredMime, 0.86);
+        if (output.length > 240_000) {
+          output = canvas.toDataURL("image/jpeg", 0.78);
+        }
+        if (output.length > 240_000) {
+          setError("Image is too large even after compression. Try a smaller logo or paste an image URL.");
+          return;
+        }
+        setAvatarUrl(output);
+        setNotice("Logo updated. Click Save profile to publish.");
+      };
+      img.onerror = () => setError("Could not read that image file.");
+      if (typeof reader.result === "string") {
+        img.src = reader.result;
+      }
+    };
+    reader.readAsDataURL(file);
+  }
+
   async function handleSaveProfile(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
@@ -145,6 +195,7 @@ export default function MyPagesBuilderPage() {
           displayName,
           headline,
           bio,
+          avatarUrl: avatarUrl.trim() || null,
           whatsappNumber,
           upiId,
           theme,
@@ -296,6 +347,51 @@ export default function MyPagesBuilderPage() {
             <SignalPanel className="p-6">
               <h2 className="text-base font-bold text-[#0B152B] mb-4">Profile &amp; Username</h2>
               <form onSubmit={handleSaveProfile} className="space-y-4">
+                {/* Profile Photo / Logo */}
+                <div className="flex flex-wrap items-center gap-4 rounded-xl border border-[#D4E3FA] bg-[#F8FBFF] p-3.5">
+                  {avatarUrl ? (
+                    <div className="h-14 w-14 rounded-2xl overflow-hidden border border-[#D4E3FA] bg-white shrink-0">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={avatarUrl} alt="Profile logo preview" className="h-full w-full object-cover" />
+                    </div>
+                  ) : (
+                    <div className="h-14 w-14 rounded-2xl bg-[#0052FF] text-white flex items-center justify-center text-lg font-black shrink-0">
+                      {(displayName || "N")[0].toUpperCase()}
+                    </div>
+                  )}
+                  <div className="flex-1 min-w-[200px] space-y-2">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <label className="inline-flex items-center gap-1.5 rounded-lg border border-[#D4E3FA] bg-white px-3 py-1.5 text-xs font-semibold text-[#0B152B] hover:border-[#0052FF] cursor-pointer transition-colors">
+                        <Upload className="h-3.5 w-3.5 text-[#0052FF]" />
+                        <span>Upload Logo / Photo</span>
+                        <input
+                          type="file"
+                          accept="image/png,image/jpeg,image/webp,image/gif"
+                          onChange={handleAvatarFileChange}
+                          className="sr-only"
+                        />
+                      </label>
+                      {avatarUrl && (
+                        <button
+                          type="button"
+                          onClick={() => setAvatarUrl("")}
+                          className="inline-flex items-center gap-1 rounded-lg border border-[#D4E3FA] bg-white px-2.5 py-1.5 text-xs font-medium text-[#4D6699] hover:text-rose-600 transition-colors"
+                        >
+                          <X className="h-3.5 w-3.5" />
+                          <span>Remove</span>
+                        </button>
+                      )}
+                    </div>
+                    <input
+                      type="text"
+                      value={avatarUrl.startsWith("data:") ? "" : avatarUrl}
+                      onChange={(e) => setAvatarUrl(e.target.value)}
+                      placeholder={avatarUrl.startsWith("data:") ? "Uploaded image ready (or paste an https:// URL)" : "Or paste an image URL (https://...)"}
+                      className="h-8 w-full rounded-lg border border-[#D4E3FA] bg-white px-2.5 text-[11px] text-[#0B152B] focus:border-[#0052FF] focus:outline-none"
+                    />
+                  </div>
+                </div>
+
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <label htmlFor="bio-username" className="block text-xs font-semibold text-[#0B152B] mb-1.5">
@@ -617,9 +713,20 @@ export default function MyPagesBuilderPage() {
               >
                 <div className="space-y-5">
                   <div className="text-center space-y-1.5 pt-2">
-                    <div className="mx-auto h-14 w-14 rounded-2xl bg-[#0052FF] text-white flex items-center justify-center text-lg font-black">
-                      {(displayName || "N")[0].toUpperCase()}
-                    </div>
+                    {avatarUrl ? (
+                      <div className="mx-auto h-14 w-14 rounded-2xl overflow-hidden border border-[#D4E3FA] bg-white">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={avatarUrl}
+                          alt={displayName || "Profile"}
+                          className="h-full w-full object-cover"
+                        />
+                      </div>
+                    ) : (
+                      <div className="mx-auto h-14 w-14 rounded-2xl bg-[#0052FF] text-white flex items-center justify-center text-lg font-black">
+                        {(displayName || "N")[0].toUpperCase()}
+                      </div>
+                    )}
                     <h3 className="text-lg font-bold tracking-tight">
                       {displayName || "Your Name"}
                     </h3>

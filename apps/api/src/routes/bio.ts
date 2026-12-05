@@ -115,6 +115,16 @@ function sanitizeSafeUrl(raw: unknown): string | null {
   return null;
 }
 
+function sanitizeAvatarUrl(raw: unknown): string | null {
+  if (typeof raw !== "string") return null;
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+  if (/^data:image\/(png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=]+$/i.test(trimmed)) {
+    return trimmed.length <= 250_000 ? trimmed : null;
+  }
+  return sanitizeSafeUrl(trimmed);
+}
+
 function normalizePhoneDigits(raw: unknown): string | null {
   if (typeof raw !== "string") return null;
   const digits = raw.replace(/\D/g, "").slice(0, 15);
@@ -214,7 +224,7 @@ bioRouter.put("/profile", async (c) => {
 
     const headline = typeof body.headline === "string" ? body.headline.trim().slice(0, 120) || null : null;
     const bio = typeof body.bio === "string" ? body.bio.trim().slice(0, 500) || null : null;
-    const avatarUrl = sanitizeSafeUrl(body.avatarUrl);
+    const avatarUrl = sanitizeAvatarUrl(body.avatarUrl);
     const theme = typeof body.theme === "string" && VALID_THEMES.has(body.theme) ? body.theme : "ice-blue";
     const whatsappNumber = normalizePhoneDigits(body.whatsappNumber);
     const upiId = typeof body.upiId === "string" ? body.upiId.trim().slice(0, 80) || null : null;
