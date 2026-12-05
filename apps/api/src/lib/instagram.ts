@@ -326,6 +326,37 @@ export async function getInstagramAccountDetails(
 }> {
   const fbErrors: string[] = [];
 
+  // Unified Login can omit granular scope target_ids. Read the IG accounts
+  // assigned to the token's user directly; a Facebook Page is not required.
+  if (credentials?.isUnifiedLogin || accessToken.startsWith("EAA")) {
+    try {
+      const url = new URL(`https://graph.facebook.com/${GRAPH_API_VERSION}/me/assigned_instagram_accounts`);
+      url.searchParams.set("fields", "id,username,profile_picture_url");
+      const res = await fetch(url, {
+        headers: { Authorization: `Bearer ${accessToken}` },
+      });
+      const result = (await res.json()) as {
+        data?: Array<{ id?: string; username?: string; profile_picture_url?: string }>;
+        error?: { message?: string };
+      };
+      if (res.ok) {
+        const account = result.data?.find((item) => item.id && item.username);
+        if (account?.id && account.username) {
+          return {
+            id: account.id,
+            username: account.username,
+            profilePic: account.profile_picture_url,
+            accountType: "BUSINESS",
+          };
+        }
+      } else if (result.error?.message) {
+        fbErrors.push(`assigned_instagram_accounts: ${result.error.message}`);
+      }
+    } catch {
+      // Continue with Page-linked accounts and granular scope discovery.
+    }
+  }
+
   // 1. Try querying Facebook Graph API for Page-linked Instagram Business/Creator Account
   try {
     const fbUrl = `https://graph.facebook.com/v21.0/me/accounts?fields=id,name,instagram_business_account{id,username,profile_picture_url}&access_token=${encodeURIComponent(accessToken)}`;
@@ -478,8 +509,8 @@ export async function getInstagramAccountDetails(
 
   if (credentials?.isUnifiedLogin || accessToken.startsWith("EAA")) {
     throw new Error(
-      fbErrors[0] ||
-        "Connected Facebook token, but no Instagram Professional account was returned. Make sure your Instagram account is selected in the Meta dialog."
+      "Meta authorized the login but did not return an accessible Instagram account. Click Connect Instagram again and select your Creator or Business account. If it is missing, check that your Meta business portfolio has access to the account and that your login configuration includes Instagram accounts.",
+      { cause: fbErrors }
     );
   }
 
