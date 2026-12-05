@@ -21,6 +21,7 @@ model User {
   sessions      Session[]
   connections   InstagramConnection[]
   metaAppConfig MetaAppConfig?
+  bioProfile    BioProfile?
 }
 
 model Account {
@@ -194,4 +195,62 @@ model MetaAppConfig {
   updatedAt   DateTime @updatedAt
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model BioProfile {
+  id             String       @id @default(cuid())
+  userId         String       @unique
+  username       String       @unique
+  displayName    String
+  headline       String?
+  bio            String?      @db.Text
+  avatarUrl      String?
+  theme          String       @default("ice-blue") // "ice-blue" | "midnight" | "minimal"
+  whatsappNumber String?
+  upiId          String?
+  isPublished    Boolean      @default(true)
+  views          Int          @default(0)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  user      User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  blocks    BioBlock[]
+  enquiries BioEnquiry[]
+
+  @@index([username])
+}
+
+model BioBlock {
+  id        String   @id @default(cuid())
+  profileId String
+  type      String   // "link" | "whatsapp" | "lead_form" | "intent_funnel" | "service" | "upi" | "heading"
+  title     String
+  subtitle  String?
+  url       String?
+  intentTag String?
+  sortOrder Int      @default(0)
+  isActive  Boolean  @default(true)
+  clicks    Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  profile BioProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+
+  @@index([profileId, sortOrder])
+}
+
+model BioEnquiry {
+  id        String   @id @default(cuid())
+  profileId String
+  name      String
+  contact   String
+  intent    String?
+  budget    String?
+  message   String?  @db.Text
+  source    String   @default("bio_form") // "bio_form" | "smart_funnel"
+  createdAt DateTime @default(now())
+
+  profile BioProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+
+  @@index([profileId, createdAt])
 }

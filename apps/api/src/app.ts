@@ -5,6 +5,7 @@ import { webhooksRouter } from "./routes/webhooks";
 import { instagramRouter } from "./routes/instagram";
 import { automationsRouter } from "./routes/automations";
 import { workspaceRouter } from "./routes/workspace";
+import { bioRouter } from "./routes/bio";
 
 export const app = new Hono();
 
@@ -68,6 +69,7 @@ app.route("/api/webhooks", webhooksRouter);
 app.route("/api/webhook", webhooksRouter);
 app.route("/api/instagram", instagramRouter);
 app.route("/api/automations", automationsRouter);
+app.route("/api/bio", bioRouter);
 app.route("/api", workspaceRouter);
 
 export default app;

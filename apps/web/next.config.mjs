@@ -47,6 +47,7 @@ const nextConfig = {
       { source: "/api/instagram/:path*", destination: `${apiUrl}/api/instagram/:path*` },
       { source: "/api/automations", destination: `${apiUrl}/api/automations` },
       { source: "/api/automations/:path*", destination: `${apiUrl}/api/automations/:path*` },
+      { source: "/api/bio/:path*", destination: `${apiUrl}/api/bio/:path*` },
       { source: "/api/dashboard", destination: `${apiUrl}/api/dashboard` },
       { source: "/api/leads", destination: `${apiUrl}/api/leads` },
       { source: "/api/stories", destination: `${apiUrl}/api/stories` },

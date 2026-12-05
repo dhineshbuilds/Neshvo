@@ -1,0 +1,702 @@
+"use client";
+
+import React, { useEffect, useState } from "react";
+import Link from "next/link";
+import {
+  ArrowDown,
+  ArrowUp,
+  ArrowUpRight,
+  Check,
+  Copy,
+  Eye,
+  EyeOff,
+  Loader2,
+  MessageCircle,
+  Plus,
+  QrCode,
+  Trash2,
+} from "lucide-react";
+import { AppLayout } from "@/components/AppLayout";
+import { PageSkeleton } from "@/components/PageSkeleton";
+import { Button } from "@/components/ui/button";
+import {
+  SignalCell,
+  SignalHeader,
+  SignalPage,
+  SignalPanel,
+  StatusChip,
+} from "@/components/workspace/signal-ui";
+
+interface BioProfile {
+  id: string;
+  username: string;
+  displayName: string;
+  headline: string | null;
+  bio: string | null;
+  avatarUrl: string | null;
+  theme: string;
+  whatsappNumber: string | null;
+  upiId: string | null;
+  isPublished: boolean;
+  views: number;
+}
+
+interface BioBlock {
+  id: string;
+  type: string;
+  title: string;
+  subtitle: string | null;
+  url: string | null;
+  intentTag: string | null;
+  sortOrder: number;
+  isActive: boolean;
+  clicks: number;
+}
+
+interface BioEnquiry {
+  id: string;
+  name: string;
+  contact: string;
+  intent: string | null;
+  budget: string | null;
+  message: string | null;
+  source: string;
+  createdAt: string;
+}
+
+const BLOCK_TYPES = [
+  { value: "link", label: "Link Button" },
+  { value: "intent_funnel", label: "Smart Conversion Funnel" },
+  { value: "whatsapp", label: "WhatsApp Chat" },
+  { value: "lead_form", label: "Lead Enquiry Form" },
+  { value: "service", label: "Service Card" },
+  { value: "upi", label: "UPI Payment" },
+  { value: "heading", label: "Section Heading" },
+] as const;
+
+export default function MyPagesBuilderPage() {
+  const [loading, setLoading] = useState(true);
+  const [savingProfile, setSavingProfile] = useState(false);
+  const [addingBlock, setAddingBlock] = useState(false);
+  const [profile, setProfile] = useState<BioProfile | null>(null);
+  const [blocks, setBlocks] = useState<BioBlock[]>([]);
+  const [enquiries, setEnquiries] = useState<BioEnquiry[]>([]);
+
+  const [username, setUsername] = useState("");
+  const [displayName, setDisplayName] = useState("");
+  const [headline, setHeadline] = useState("");
+  const [bio, setBio] = useState("");
+  const [whatsappNumber, setWhatsappNumber] = useState("");
+  const [upiId, setUpiId] = useState("");
+  const [theme, setTheme] = useState("ice-blue");
+  const [isPublished, setIsPublished] = useState(true);
+
+  const [blockType, setBlockType] = useState<string>("link");
+  const [blockTitle, setBlockTitle] = useState("");
+  const [blockSubtitle, setBlockSubtitle] = useState("");
+  const [blockUrl, setBlockUrl] = useState("");
+  const [blockIntentTag, setBlockIntentTag] = useState("");
+
+  const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
+  const [origin, setOrigin] = useState("https://neshvo.dhineshbuilds.com");
+
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      setOrigin(window.location.origin);
+    }
+    fetch("/api/bio/me")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: { profile?: BioProfile | null; blocks?: BioBlock[]; enquiries?: BioEnquiry[] } | null) => {
+        if (!data) return;
+        if (data.profile) {
+          setProfile(data.profile);
+          setUsername(data.profile.username);
+          setDisplayName(data.profile.displayName);
+          setHeadline(data.profile.headline || "");
+          setBio(data.profile.bio || "");
+          setWhatsappNumber(data.profile.whatsappNumber || "");
+          setUpiId(data.profile.upiId || "");
+          setTheme(data.profile.theme || "ice-blue");
+          setIsPublished(data.profile.isPublished);
+        }
+        setBlocks(data.blocks || []);
+        setEnquiries(data.enquiries || []);
+      })
+      .catch(() => {})
+      .finally(() => setLoading(false));
+  }, []);
+
+  const publicUrl = profile?.username ? `${origin}/${profile.username}` : "";
+  const totalClicks = blocks.reduce((sum, b) => sum + b.clicks, 0);
+
+  async function handleSaveProfile(e: React.FormEvent) {
+    e.preventDefault();
+    setError(null);
+    setNotice(null);
+    setSavingProfile(true);
+    try {
+      const res = await fetch("/api/bio/profile", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          username,
+          displayName,
+          headline,
+          bio,
+          whatsappNumber,
+          upiId,
+          theme,
+          isPublished,
+        }),
+      });
+      const data = (await res.json()) as { profile?: BioProfile; error?: string };
+      if (!res.ok || !data.profile) {
+        setError(data.error || "Could not save profile.");
+        return;
+      }
+      setProfile(data.profile);
+      setNotice("Profile saved.");
+    } catch {
+      setError("Network error while saving profile.");
+    } finally {
+      setSavingProfile(false);
+    }
+  }
+
+  async function handleAddBlock(e: React.FormEvent) {
+    e.preventDefault();
+    setError(null);
+    setNotice(null);
+    setAddingBlock(true);
+    try {
+      const res = await fetch("/api/bio/blocks", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          type: blockType,
+          title: blockTitle,
+          subtitle: blockSubtitle,
+          url: blockUrl,
+          intentTag: blockIntentTag,
+        }),
+      });
+      const data = (await res.json()) as { blocks?: BioBlock[]; error?: string };
+      if (!res.ok || !data.blocks) {
+        setError(data.error || "Could not add block.");
+        return;
+      }
+      setBlocks(data.blocks);
+      setBlockTitle("");
+      setBlockSubtitle("");
+      setBlockUrl("");
+      setBlockIntentTag("");
+      setNotice("Block added to your page.");
+    } catch {
+      setError("Network error while adding block.");
+    } finally {
+      setAddingBlock(false);
+    }
+  }
+
+  async function handleBlockAction(blockId: string, payload: Record<string, unknown>) {
+    const res = await fetch(`/api/bio/blocks/${blockId}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    if (res.ok) {
+      const data = (await res.json()) as { blocks: BioBlock[] };
+      setBlocks(data.blocks);
+    }
+  }
+
+  async function handleDeleteBlock(blockId: string) {
+    const res = await fetch(`/api/bio/blocks/${blockId}`, { method: "DELETE" });
+    if (res.ok) {
+      const data = (await res.json()) as { blocks: BioBlock[] };
+      setBlocks(data.blocks);
+    }
+  }
+
+  async function handleCopyUrl() {
+    if (!publicUrl) return;
+    await navigator.clipboard.writeText(publicUrl).catch(() => {});
+    setCopied(true);
+    window.setTimeout(() => setCopied(false), 1800);
+  }
+
+  if (loading) {
+    return (
+      <AppLayout>
+        <div className="signal-page">
+          <PageSkeleton kind="overview" />
+        </div>
+      </AppLayout>
+    );
+  }
+
+  const isMidnightPreview = theme === "midnight";
+
+  return (
+    <AppLayout>
+      <SignalPage>
+        <SignalHeader
+          title="My Pages"
+          description="Build your public link-in-bio page, smart conversion funnel, and QR code."
+          badge={
+            <StatusChip tone={profile?.isPublished ? "success" : "neutral"}>
+              {profile?.isPublished ? "Published" : "Draft"}
+            </StatusChip>
+          }
+          actions={
+            publicUrl ? (
+              <>
+                <Button type="button" variant="secondary" size="sm" onClick={handleCopyUrl} className="h-9 gap-2 px-3.5">
+                  {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+                  <span>{copied ? "Copied" : "Copy link"}</span>
+                </Button>
+                <Link href={`/${profile?.username}`} target="_blank" rel="noopener noreferrer">
+                  <Button size="sm" className="h-9 gap-2 px-3.5">
+                    <span>Open page</span>
+                    <ArrowUpRight className="h-3.5 w-3.5" />
+                  </Button>
+                </Link>
+              </>
+            ) : undefined
+          }
+        />
+
+        {error && (
+          <div role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs sm:text-sm font-medium text-rose-900">
+            {error}
+          </div>
+        )}
+
+        {notice && (
+          <div role="status" className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs sm:text-sm font-medium text-emerald-900">
+            <Check className="h-4 w-4 text-emerald-600 shrink-0" />
+            <span>{notice}</span>
+          </div>
+        )}
+
+        {profile && (
+          <div className="signal-panel signal-strip signal-strip--three">
+            <SignalCell label="Page views" value={profile.views} hint="public profile visits" tone="violet" />
+            <SignalCell label="Link clicks" value={totalClicks} hint="across active blocks" tone="pale" />
+            <SignalCell label="Enquiries" value={enquiries.length} hint="captured via forms & funnels" tone="success" />
+          </div>
+        )}
+
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          {/* LEFT: Editor & Enquiries */}
+          <div className="lg:col-span-7 space-y-6">
+            {/* 1. Profile & Handle */}
+            <SignalPanel className="p-6">
+              <h2 className="text-base font-bold text-[#0B152B] mb-4">Profile &amp; Username</h2>
+              <form onSubmit={handleSaveProfile} className="space-y-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label htmlFor="bio-username" className="block text-xs font-semibold text-[#0B152B] mb-1.5">
+                      Claim Username
+                    </label>
+                    <div className="flex items-center rounded-xl border border-[#D4E3FA] bg-[#F8FBFF] px-3 h-10 focus-within:border-[#0052FF] focus-within:bg-white">
+                      <span className="text-xs text-[#4D6699] mr-1 shrink-0">/</span>
+                      <input
+                        id="bio-username"
+                        type="text"
+                        required
+                        value={username}
+                        onChange={(e) => setUsername(e.target.value.toLowerCase().replace(/[^a-z0-9_-]/g, ""))}
+                        placeholder="dhineshbuilds"
+                        className="w-full bg-transparent text-xs sm:text-sm font-mono text-[#0B152B] focus:outline-none"
+                      />
+                    </div>
+                  </div>
+                  <div>
+                    <label htmlFor="bio-display-name" className="block text-xs font-semibold text-[#0B152B] mb-1.5">
+                      Display Name
+                    </label>
+                    <input
+                      id="bio-display-name"
+                      type="text"
+                      required
+                      value={displayName}
+                      onChange={(e) => setDisplayName(e.target.value)}
+                      placeholder="DhineshBuilds"
+                      className="h-10 w-full rounded-xl border border-[#D4E3FA] bg-[#F8FBFF] px-3.5 text-xs sm:text-sm text-[#0B152B] focus:border-[#0052FF] focus:bg-white focus:outline-none"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label htmlFor="bio-headline" className="block text-xs font-semibold text-[#0B152B] mb-1.5">
+                    Headline
+                  </label>
+                  <input
+                    id="bio-headline"
+                    type="text"
+                    value={headline}
+                    onChange={(e) => setHeadline(e.target.value)}
+                    placeholder="Custom Software • Web • Mobile • AI"
+                    className="h-10 w-full rounded-xl border border-[#D4E3FA] bg-[#F8FBFF] px-3.5 text-xs sm:text-sm text-[#0B152B] focus:border-[#0052FF] focus:bg-white focus:outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label htmlFor="bio-description" className="block text-xs font-semibold text-[#0B152B] mb-1.5">
+                    Bio
+                  </label>
+                  <textarea
+                    id="bio-description"
+                    rows={2}
+                    value={bio}
+                    onChange={(e) => setBio(e.target.value)}
+                    placeholder="Helping creators and businesses automate DMs and capture leads."
+                    className="w-full rounded-xl border border-[#D4E3FA] bg-[#F8FBFF] p-3 text-xs sm:text-sm text-[#0B152B] focus:border-[#0052FF] focus:bg-white focus:outline-none"
+                  />
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  <div>
+                    <label htmlFor="bio-whatsapp" className="block text-xs font-semibold text-[#0B152B] mb-1.5">
+                      WhatsApp (with country code)
+                    </label>
+                    <input
+                      id="bio-whatsapp"
+                      type="text"
+                      inputMode="numeric"
+                      value={whatsappNumber}
+                      onChange={(e) => setWhatsappNumber(e.target.value.replace(/\D/g, "").slice(0, 15))}
+                      placeholder="919876543210"
+                      className="h-10 w-full rounded-xl border border-[#D4E3FA] bg-[#F8FBFF] px-3.5 font-mono text-xs text-[#0B152B] focus:border-[#0052FF] focus:bg-white focus:outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="bio-upi" className="block text-xs font-semibold text-[#0B152B] mb-1.5">
+                      UPI ID (Optional)
+                    </label>
+                    <input
+                      id="bio-upi"
+                      type="text"
+                      value={upiId}
+                      onChange={(e) => setUpiId(e.target.value)}
+                      placeholder="name@upi"
+                      className="h-10 w-full rounded-xl border border-[#D4E3FA] bg-[#F8FBFF] px-3.5 font-mono text-xs text-[#0B152B] focus:border-[#0052FF] focus:bg-white focus:outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="bio-theme" className="block text-xs font-semibold text-[#0B152B] mb-1.5">
+                      Theme
+                    </label>
+                    <select
+                      id="bio-theme"
+                      value={theme}
+                      onChange={(e) => setTheme(e.target.value)}
+                      className="h-10 w-full rounded-xl border border-[#D4E3FA] bg-[#F8FBFF] px-3 text-xs sm:text-sm text-[#0B152B] focus:border-[#0052FF] focus:bg-white focus:outline-none"
+                    >
+                      <option value="ice-blue">Ice Blue</option>
+                      <option value="minimal">Minimal White</option>
+                      <option value="midnight">Midnight Navy</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+                  <label className="inline-flex items-center gap-2 text-xs font-medium text-[#243B6B] cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={isPublished}
+                      onChange={(e) => setIsPublished(e.target.checked)}
+                      className="h-4 w-4 rounded border-[#D4E3FA] accent-[#0052FF]"
+                    />
+                    <span>Publish public profile</span>
+                  </label>
+                  <Button type="submit" disabled={savingProfile} className="gap-2">
+                    {savingProfile && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+                    <span>Save profile</span>
+                  </Button>
+                </div>
+              </form>
+            </SignalPanel>
+
+            {/* 2. Blocks Builder */}
+            <SignalPanel className="p-6 space-y-5">
+              <div>
+                <h2 className="text-base font-bold text-[#0B152B]">Content Blocks</h2>
+                <p className="text-xs text-[#4D6699] mt-0.5">
+                  Add links, WhatsApp buttons, Smart Conversion Funnels, or Lead Forms.
+                </p>
+              </div>
+
+              <form onSubmit={handleAddBlock} className="rounded-xl border border-[#E2ECFC] bg-[#F8FBFF] p-4 space-y-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <select
+                    value={blockType}
+                    onChange={(e) => setBlockType(e.target.value)}
+                    aria-label="Block type"
+                    className="h-10 rounded-xl border border-[#D4E3FA] bg-white px-3 text-xs sm:text-sm text-[#0B152B] focus:border-[#0052FF] focus:outline-none"
+                  >
+                    {BLOCK_TYPES.map((item) => (
+                      <option key={item.value} value={item.value}>
+                        {item.label}
+                      </option>
+                    ))}
+                  </select>
+                  <input
+                    type="text"
+                    required
+                    value={blockTitle}
+                    onChange={(e) => setBlockTitle(e.target.value)}
+                    placeholder={
+                      blockType === "intent_funnel"
+                        ? "What are you looking for?"
+                        : blockType === "whatsapp"
+                        ? "Chat on WhatsApp"
+                        : "Block title"
+                    }
+                    className="h-10 rounded-xl border border-[#D4E3FA] bg-white px-3.5 text-xs sm:text-sm text-[#0B152B] focus:border-[#0052FF] focus:outline-none"
+                  />
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <input
+                    type="text"
+                    value={blockSubtitle}
+                    onChange={(e) => setBlockSubtitle(e.target.value)}
+                    placeholder={
+                      blockType === "intent_funnel"
+                        ? "Options (comma-separated: Website, App, AI)"
+                        : "Subtitle or short description (optional)"
+                    }
+                    className="h-10 rounded-xl border border-[#D4E3FA] bg-white px-3.5 text-xs sm:text-sm text-[#0B152B] focus:border-[#0052FF] focus:outline-none"
+                  />
+                  {(blockType === "link" || blockType === "service") && (
+                    <input
+                      type="text"
+                      required={blockType === "link"}
+                      value={blockUrl}
+                      onChange={(e) => setBlockUrl(e.target.value)}
+                      placeholder="https://..."
+                      className="h-10 rounded-xl border border-[#D4E3FA] bg-white px-3.5 text-xs sm:text-sm text-[#0B152B] focus:border-[#0052FF] focus:outline-none"
+                    />
+                  )}
+                </div>
+
+                <div className="flex justify-end">
+                  <Button type="submit" size="sm" disabled={addingBlock || !profile} className="gap-1.5">
+                    {addingBlock ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Plus className="h-3.5 w-3.5" />}
+                    <span>{profile ? "Add block" : "Save profile first"}</span>
+                  </Button>
+                </div>
+              </form>
+
+              {blocks.length === 0 ? (
+                <p className="text-xs text-[#4D6699] py-4 text-center">
+                  No blocks yet. Add a Link Button, WhatsApp Chat, or Smart Conversion Funnel above.
+                </p>
+              ) : (
+                <div className="space-y-2.5">
+                  {blocks.map((block, index) => (
+                    <div
+                      key={block.id}
+                      className="flex items-center justify-between gap-3 rounded-xl border border-[#D4E3FA] bg-white px-3.5 py-2.5"
+                    >
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center gap-2">
+                          <span className="rounded bg-[#EBF3FF] px-2 py-0.5 text-[10px] font-semibold uppercase text-[#0052FF]">
+                            {block.type.replace("_", " ")}
+                          </span>
+                          <p className="truncate text-sm font-semibold text-[#0B152B]">{block.title}</p>
+                        </div>
+                        {(block.subtitle || block.url) && (
+                          <p className="truncate text-xs text-[#4D6699] mt-0.5">{block.url || block.subtitle}</p>
+                        )}
+                      </div>
+
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <span className="text-[11px] font-mono text-[#4D6699] mr-1">{block.clicks} clicks</span>
+                        <button
+                          type="button"
+                          disabled={index === 0}
+                          onClick={() => handleBlockAction(block.id, { direction: "up" })}
+                          className="signal-icon-button !h-8 !w-8"
+                          aria-label="Move up"
+                        >
+                          <ArrowUp className="h-3.5 w-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          disabled={index === blocks.length - 1}
+                          onClick={() => handleBlockAction(block.id, { direction: "down" })}
+                          className="signal-icon-button !h-8 !w-8"
+                          aria-label="Move down"
+                        >
+                          <ArrowDown className="h-3.5 w-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleBlockAction(block.id, { isActive: !block.isActive })}
+                          className="signal-icon-button !h-8 !w-8"
+                          aria-label={block.isActive ? "Hide block" : "Show block"}
+                        >
+                          {block.isActive ? <Eye className="h-3.5 w-3.5" /> : <EyeOff className="h-3.5 w-3.5" />}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteBlock(block.id)}
+                          className="signal-icon-button !h-8 !w-8 text-rose-600 hover:text-rose-700"
+                          aria-label="Delete block"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </SignalPanel>
+
+            {/* 3. Captured Enquiries */}
+            <SignalPanel className="p-6 space-y-4">
+              <div className="flex items-center justify-between">
+                <h2 className="text-base font-bold text-[#0B152B]">Captured Enquiries</h2>
+                <span className="text-xs font-mono text-[#4D6699]">{enquiries.length} total</span>
+              </div>
+              {enquiries.length === 0 ? (
+                <p className="text-xs text-[#4D6699]">
+                  Enquiries submitted from your Smart Conversion Funnel or Lead Form will appear here.
+                </p>
+              ) : (
+                <div className="space-y-2.5">
+                  {enquiries.map((item) => (
+                    <div key={item.id} className="rounded-xl border border-[#E2ECFC] bg-[#F8FBFF] p-3.5 space-y-1">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-sm font-bold text-[#0B152B]">{item.name}</span>
+                        {item.intent && (
+                          <span className="rounded-full bg-[#EBF3FF] px-2.5 py-0.5 text-[11px] font-semibold text-[#0052FF]">
+                            {item.intent}
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-xs font-mono text-[#243B6B]">
+                        {item.contact}
+                        {item.budget ? ` · Budget: ${item.budget}` : ""}
+                      </p>
+                      {item.message && <p className="text-xs text-[#4D6699]">{item.message}</p>}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </SignalPanel>
+          </div>
+
+          {/* RIGHT: Live Preview & QR Code */}
+          <div className="lg:col-span-5 space-y-6 lg:sticky lg:top-6">
+            <SignalPanel className="p-5 space-y-4">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-bold uppercase tracking-wider text-[#4D6699]">
+                  Live Mobile Preview
+                </span>
+                {publicUrl && (
+                  <span className="text-[11px] font-mono text-[#0052FF] truncate max-w-[200px]">
+                    /{profile?.username}
+                  </span>
+                )}
+              </div>
+
+              <div
+                className={`rounded-3xl border p-5 min-h-[420px] flex flex-col justify-between transition-colors ${
+                  isMidnightPreview
+                    ? "bg-[#0B152B] border-[#1E293B] text-white"
+                    : theme === "minimal"
+                    ? "bg-white border-[#E2ECFC] text-[#0B152B]"
+                    : "bg-[#F4F8FF] border-[#D4E3FA] text-[#0B152B]"
+                }`}
+              >
+                <div className="space-y-5">
+                  <div className="text-center space-y-1.5 pt-2">
+                    <div className="mx-auto h-14 w-14 rounded-2xl bg-[#0052FF] text-white flex items-center justify-center text-lg font-black">
+                      {(displayName || "N")[0].toUpperCase()}
+                    </div>
+                    <h3 className="text-lg font-bold tracking-tight">
+                      {displayName || "Your Name"}
+                    </h3>
+                    {headline && (
+                      <p className={`text-xs ${isMidnightPreview ? "text-slate-300" : "text-[#4D6699]"}`}>
+                        {headline}
+                      </p>
+                    )}
+                    {bio && (
+                      <p className={`text-xs leading-relaxed ${isMidnightPreview ? "text-slate-400" : "text-[#243B6B]"}`}>
+                        {bio}
+                      </p>
+                    )}
+                  </div>
+
+                  <div className="space-y-2.5">
+                    {blocks
+                      .filter((b) => b.isActive)
+                      .map((block) => (
+                        <div
+                          key={block.id}
+                          className={`rounded-xl border px-3.5 py-2.5 text-left ${
+                            block.type === "intent_funnel"
+                              ? "border-[#0052FF] bg-[#0052FF] text-white"
+                              : isMidnightPreview
+                              ? "border-white/15 bg-white/5 text-white"
+                              : "border-[#D4E3FA] bg-white text-[#0B152B]"
+                          }`}
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-xs font-bold truncate">{block.title}</span>
+                            {block.type === "whatsapp" && <MessageCircle className="h-3.5 w-3.5 shrink-0" />}
+                          </div>
+                          {block.subtitle && (
+                            <p
+                              className={`text-[10.5px] mt-0.5 truncate ${
+                                block.type === "intent_funnel"
+                                  ? "text-white/80"
+                                  : isMidnightPreview
+                                  ? "text-slate-300"
+                                  : "text-[#4D6699]"
+                              }`}
+                            >
+                              {block.subtitle}
+                            </p>
+                          )}
+                        </div>
+                      ))}
+                  </div>
+                </div>
+
+                <p className={`pt-6 text-center text-[10px] font-semibold ${isMidnightPreview ? "text-slate-400" : "text-[#4D6699]"}`}>
+                  Made with Neshvo
+                </p>
+              </div>
+            </SignalPanel>
+
+            {publicUrl && (
+              <SignalPanel className="p-5 flex items-center justify-between gap-4">
+                <div className="space-y-1 min-w-0">
+                  <div className="flex items-center gap-1.5 text-sm font-bold text-[#0B152B]">
+                    <QrCode className="h-4 w-4 text-[#0052FF]" />
+                    <span>Profile QR Code</span>
+                  </div>
+                  <p className="text-xs text-[#4D6699] truncate">{publicUrl}</p>
+                </div>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={`https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=${encodeURIComponent(publicUrl)}`}
+                  alt={`QR code for ${publicUrl}`}
+                  className="h-20 w-20 rounded-xl border border-[#D4E3FA] bg-white p-1 shrink-0"
+                />
+              </SignalPanel>
+            )}
+          </div>
+        </div>
+      </SignalPage>
+    </AppLayout>
+  );
+}

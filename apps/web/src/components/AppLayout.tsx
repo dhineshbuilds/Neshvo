@@ -19,6 +19,7 @@ import {
   Plus,
   ArrowUpRight,
   KeyRound,
+  Link2,
 } from "lucide-react";
 import {
   DropdownMenu,
@@ -41,6 +42,7 @@ interface AppLayoutProps {
 
 const NAV_ITEMS = [
   { label: "Dashboard", shortLabel: "Home", href: "/dashboard", icon: LayoutDashboard },
+  { label: "My Pages", shortLabel: "Pages", href: "/pages", icon: Link2 },
   { label: "Analytics", shortLabel: "Analytics", href: "/analytics", icon: BarChart3 },
   { label: "Auto-replies", shortLabel: "Replies", href: "/instagram", icon: Instagram },
   { label: "Leads", shortLabel: "Leads", href: "/leads", icon: Mail, isLeads: true },
@@ -100,6 +102,7 @@ export function AppLayout({ children }: AppLayoutProps) {
   const activeUser = zustandUser || currentUser || session?.user;
   const isConnected = Boolean(connection && connection.status === "active");
   const activeHref = useMemo(() => {
+    if (pathname.startsWith("/pages")) return "/pages";
     if (pathname.startsWith("/instagram/setup")) return "/instagram/setup";
     if (pathname.startsWith("/instagram")) return "/instagram";
     if (pathname.startsWith("/analytics")) return "/analytics";
