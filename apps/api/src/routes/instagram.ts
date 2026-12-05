@@ -173,7 +173,11 @@ instagramRouter.get("/callback", async (c) => {
   try {
     const userMetaConfig = await getMetaAppConfigForUser(userId);
     const credentials = userMetaConfig
-      ? { appId: userMetaConfig.appId, appSecret: userMetaConfig.appSecret }
+      ? {
+          appId: userMetaConfig.appId,
+          appSecret: userMetaConfig.appSecret,
+          isUnifiedLogin: Boolean(userMetaConfig.configId),
+        }
       : undefined;
     const shortLived = await exchangeCodeForShortLivedToken(
       code,

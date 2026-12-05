@@ -316,7 +316,7 @@ export async function refreshLongLivedToken(
  */
 export async function getInstagramAccountDetails(
   accessToken: string,
-  credentials?: { appId?: string; appSecret?: string }
+  credentials?: { appId?: string; appSecret?: string; isUnifiedLogin?: boolean }
 ): Promise<{
   id: string;
   username: string;
@@ -324,84 +324,139 @@ export async function getInstagramAccountDetails(
   profilePic?: string;
   accountType?: string;
 }> {
-  // 1. Try querying Facebook Graph API for linked Instagram Business/Creator Account
+  const fbErrors: string[] = [];
+
+  // 1. Try querying Facebook Graph API for Page-linked Instagram Business/Creator Account
   try {
     const fbUrl = `https://graph.facebook.com/v21.0/me/accounts?fields=id,name,instagram_business_account{id,username,profile_picture_url}&access_token=${encodeURIComponent(accessToken)}`;
     const fbRes = await fetch(fbUrl);
+    const fbData = (await fbRes.json()) as {
+      data?: Array<{
+        id?: string;
+        name?: string;
+        instagram_business_account?: { id?: string; username?: string; profile_picture_url?: string };
+      }>;
+      error?: { message?: string };
+    };
     if (fbRes.ok) {
-      const fbData = await fbRes.json();
-      const pages = fbData.data || [];
-      for (const page of pages) {
-        if (page.instagram_business_account?.id) {
+      for (const page of fbData.data || []) {
+        if (page.instagram_business_account?.id && page.instagram_business_account?.username) {
           const ig = page.instagram_business_account;
           return {
-            id: ig.id,
-            username: ig.username,
+            id: ig.id!,
+            username: ig.username!,
             name: page.name,
             profilePic: ig.profile_picture_url,
             accountType: "BUSINESS",
           };
         }
       }
+    } else if (fbData.error?.message) {
+      fbErrors.push(`me/accounts: ${fbData.error.message}`);
     }
   } catch {
-    // Continue to Unified Login & direct Instagram fallbacks
+    // Continue
   }
 
-  // 2. Unified Login (SUAT) without Facebook Page: resolve IG Business ID via debug_token granular_scopes
+  // 2. Unified Login (SUAT): resolve IG Business ID via debug_token granular_scopes
   const appId = credentials?.appId || process.env.INSTAGRAM_CLIENT_ID || process.env.INSTAGRAM_APP_ID;
   const appSecret = credentials?.appSecret || process.env.INSTAGRAM_CLIENT_SECRET || process.env.INSTAGRAM_APP_SECRET;
   if (appId && appSecret) {
     try {
       const debugUrl = `https://graph.facebook.com/v21.0/debug_token?input_token=${encodeURIComponent(accessToken)}&access_token=${encodeURIComponent(`${appId}|${appSecret}`)}`;
       const debugRes = await fetch(debugUrl);
-      if (debugRes.ok) {
-        const debugJson = (await debugRes.json()) as {
-          data?: {
-            granular_scopes?: Array<{ scope?: string; target_ids?: string[] }>;
-          };
+      const debugJson = (await debugRes.json()) as {
+        data?: {
+          granular_scopes?: Array<{ scope?: string; target_ids?: string[] }>;
         };
+        error?: { message?: string };
+      };
+      if (debugRes.ok) {
         const scopes = debugJson.data?.granular_scopes || [];
-        const igScope =
-          scopes.find((s) => s.scope?.startsWith("instagram_") && s.target_ids?.length) ||
-          scopes.find((s) => s.target_ids?.length);
-        const igId = igScope?.target_ids?.[0];
-        if (igId) {
+        const candidateIds = Array.from(
+          new Set(
+            scopes
+              .filter((s) => s.scope?.startsWith("instagram_") && s.target_ids?.length)
+              .flatMap((s) => s.target_ids || [])
+          )
+        );
+        for (const igId of candidateIds) {
           const profileUrl = `https://graph.facebook.com/v21.0/${igId}?fields=id,username,name,profile_picture_url&access_token=${encodeURIComponent(accessToken)}`;
           const profileRes = await fetch(profileUrl);
-          if (profileRes.ok) {
-            const ig = (await profileRes.json()) as {
-              id?: string;
-              username?: string;
-              name?: string;
-              profile_picture_url?: string;
+          const ig = (await profileRes.json()) as {
+            id?: string;
+            username?: string;
+            name?: string;
+            profile_picture_url?: string;
+            error?: { message?: string };
+          };
+          if (profileRes.ok && ig.id && ig.username) {
+            return {
+              id: ig.id,
+              username: ig.username,
+              name: ig.name,
+              profilePic: ig.profile_picture_url,
+              accountType: "BUSINESS",
             };
-            if (ig.id && ig.username) {
-              return {
-                id: ig.id,
-                username: ig.username,
-                name: ig.name,
-                profilePic: ig.profile_picture_url,
-                accountType: "BUSINESS",
-              };
-            }
+          } else if (ig.error?.message) {
+            fbErrors.push(`ig(${igId}): ${ig.error.message}`);
           }
         }
+      } else if (debugJson.error?.message) {
+        fbErrors.push(`debug_token: ${debugJson.error.message}`);
       }
     } catch {
       // Continue
     }
   }
 
-  // 3. Try /me/instagram_accounts on graph.facebook.com
+  // 3. Try /me/businesses (owned_instagram_accounts & client_instagram_accounts)
+  try {
+    const bizRes = await fetch(
+      `https://graph.facebook.com/v21.0/me/businesses?fields=id,name,owned_instagram_accounts{id,username,profile_picture_url},client_instagram_accounts{id,username,profile_picture_url}&access_token=${encodeURIComponent(accessToken)}`
+    );
+    const bizData = (await bizRes.json()) as {
+      data?: Array<{
+        name?: string;
+        owned_instagram_accounts?: { data?: Array<{ id?: string; username?: string; profile_picture_url?: string }> };
+        client_instagram_accounts?: { data?: Array<{ id?: string; username?: string; profile_picture_url?: string }> };
+      }>;
+      error?: { message?: string };
+    };
+    if (bizRes.ok) {
+      for (const biz of bizData.data || []) {
+        const igList = [
+          ...(biz.owned_instagram_accounts?.data || []),
+          ...(biz.client_instagram_accounts?.data || []),
+        ];
+        const first = igList.find((item) => item.id && item.username);
+        if (first) {
+          return {
+            id: first.id!,
+            username: first.username!,
+            name: biz.name,
+            profilePic: first.profile_picture_url,
+            accountType: "BUSINESS",
+          };
+        }
+      }
+    } else if (bizData.error?.message) {
+      fbErrors.push(`me/businesses: ${bizData.error.message}`);
+    }
+  } catch {
+    // Continue
+  }
+
+  // 4. Try /me/instagram_accounts on graph.facebook.com
   try {
     const igAccountsRes = await fetch(
       `https://graph.facebook.com/v21.0/me/instagram_accounts?fields=id,username,profile_picture_url&access_token=${encodeURIComponent(accessToken)}`
     );
+    const igAccountsData = (await igAccountsRes.json()) as {
+      data?: Array<{ id?: string; username?: string; profile_picture_url?: string }>;
+      error?: { message?: string };
+    };
     if (igAccountsRes.ok) {
-      const igAccountsData = (await igAccountsRes.json()) as {
-        data?: Array<{ id?: string; username?: string; profile_picture_url?: string }>;
-      };
       const first = igAccountsData.data?.[0];
       if (first?.id && first?.username) {
         return {
@@ -411,9 +466,18 @@ export async function getInstagramAccountDetails(
           accountType: "BUSINESS",
         };
       }
+    } else if (igAccountsData.error?.message) {
+      fbErrors.push(`me/instagram_accounts: ${igAccountsData.error.message}`);
     }
   } catch {
-    // Fall back to direct Instagram graph endpoint
+    // Continue
+  }
+
+  if (credentials?.isUnifiedLogin || accessToken.startsWith("EAA")) {
+    throw new Error(
+      fbErrors[0] ||
+        "Connected Facebook token, but no Instagram Professional account was returned. Make sure your Instagram account is selected in the Meta dialog."
+    );
   }
 
   // 2. Direct Instagram Graph API fallback
