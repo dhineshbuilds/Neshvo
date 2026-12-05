@@ -127,6 +127,13 @@ export default function MyPagesBuilderPage() {
   const [headline, setHeadline] = useState("");
   const [bio, setBio] = useState("");
   const [avatarUrl, setAvatarUrl] = useState("");
+  const [cropDraft, setCropDraft] = useState<{
+    src: string;
+    mime: string;
+    zoom: number;
+    offsetX: number;
+    offsetY: number;
+  } | null>(null);
   const [whatsappNumber, setWhatsappNumber] = useState("");
   const [upiId, setUpiId] = useState("");
   const [theme, setTheme] = useState("ice-blue");
@@ -197,37 +204,52 @@ export default function MyPagesBuilderPage() {
     setError(null);
     const reader = new FileReader();
     reader.onload = () => {
-      const img = new Image();
-      img.onload = () => {
-        const maxSide = 320;
-        const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
-        const width = Math.max(1, Math.round(img.width * scale));
-        const height = Math.max(1, Math.round(img.height * scale));
-        const canvas = document.createElement("canvas");
-        canvas.width = width;
-        canvas.height = height;
-        const ctx = canvas.getContext("2d");
-        if (!ctx) return;
-        ctx.drawImage(img, 0, 0, width, height);
-
-        const preferredMime = file.type === "image/png" ? "image/png" : "image/jpeg";
-        let output = canvas.toDataURL(preferredMime, 0.86);
-        if (output.length > 240_000) {
-          output = canvas.toDataURL("image/jpeg", 0.78);
-        }
-        if (output.length > 240_000) {
-          setError("Image is too large even after compression. Try a smaller logo or paste an image URL.");
-          return;
-        }
-        setAvatarUrl(output);
-        setNotice("Logo updated. Click Save profile to publish.");
-      };
-      img.onerror = () => setError("Could not read that image file.");
-      if (typeof reader.result === "string") {
-        img.src = reader.result;
-      }
+      if (typeof reader.result !== "string") return;
+      setCropDraft({
+        src: reader.result,
+        mime: file.type === "image/png" ? "image/png" : "image/jpeg",
+        zoom: 1,
+        offsetX: 0,
+        offsetY: 0,
+      });
     };
     reader.readAsDataURL(file);
+  }
+
+  function handleApplyCircleCrop() {
+    if (!cropDraft) return;
+    const img = new Image();
+    img.onload = () => {
+      const size = 320;
+      const canvas = document.createElement("canvas");
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
+
+      // Cover-fit the image into the 320x320 square, then apply zoom & offset
+      const baseScale = Math.max(size / img.width, size / img.height);
+      const drawW = img.width * baseScale * cropDraft.zoom;
+      const drawH = img.height * baseScale * cropDraft.zoom;
+      const dx = (size - drawW) / 2 + (cropDraft.offsetX / 100) * size;
+      const dy = (size - drawH) / 2 + (cropDraft.offsetY / 100) * size;
+
+      ctx.drawImage(img, dx, dy, drawW, drawH);
+
+      let output = canvas.toDataURL(cropDraft.mime, 0.88);
+      if (output.length > 240_000) {
+        output = canvas.toDataURL("image/jpeg", 0.78);
+      }
+      if (output.length > 240_000) {
+        setError("Image is too large even after compression. Try a smaller logo or paste an image URL.");
+        return;
+      }
+      setAvatarUrl(output);
+      setCropDraft(null);
+      setNotice("Circle-fitted logo ready. Click Save profile to publish.");
+    };
+    img.onerror = () => setError("Could not process that image file.");
+    img.src = cropDraft.src;
   }
 
   async function handleSaveProfile(e: React.FormEvent) {
@@ -401,48 +423,154 @@ export default function MyPagesBuilderPage() {
               <h2 className="text-base font-bold text-[#0B152B] mb-4">Profile &amp; Username</h2>
               <form onSubmit={handleSaveProfile} className="space-y-4">
                 {/* Profile Photo / Logo */}
-                <div className="flex flex-wrap items-center gap-4 rounded-xl border border-[#D4E3FA] bg-[#F8FBFF] p-3.5">
-                  {avatarUrl ? (
-                    <div className="h-14 w-14 rounded-2xl overflow-hidden border border-[#D4E3FA] bg-white shrink-0">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={avatarUrl} alt="Profile logo preview" className="h-full w-full object-cover" />
+                <div className="rounded-xl border border-[#D4E3FA] bg-[#F8FBFF] p-3.5 space-y-3">
+                  <div className="flex flex-wrap items-center gap-4">
+                    {avatarUrl ? (
+                      <div className="h-14 w-14 rounded-full overflow-hidden border border-[#D4E3FA] bg-white shrink-0">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={avatarUrl} alt="Profile logo preview" className="h-full w-full object-cover" />
+                      </div>
+                    ) : (
+                      <div className="h-14 w-14 rounded-full bg-[#0052FF] text-white flex items-center justify-center text-lg font-black shrink-0">
+                        {(displayName || "N")[0].toUpperCase()}
+                      </div>
+                    )}
+                    <div className="flex-1 min-w-[200px] space-y-2">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <label className="inline-flex items-center gap-1.5 rounded-lg border border-[#D4E3FA] bg-white px-3 py-1.5 text-xs font-semibold text-[#0B152B] hover:border-[#0052FF] cursor-pointer transition-colors">
+                          <Upload className="h-3.5 w-3.5 text-[#0052FF]" />
+                          <span>Upload Logo / Photo</span>
+                          <input
+                            type="file"
+                            accept="image/png,image/jpeg,image/webp,image/gif"
+                            onChange={handleAvatarFileChange}
+                            className="sr-only"
+                          />
+                        </label>
+                        {avatarUrl && !cropDraft && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setCropDraft({
+                                src: avatarUrl,
+                                mime: "image/png",
+                                zoom: 1,
+                                offsetX: 0,
+                                offsetY: 0,
+                              })
+                            }
+                            className="inline-flex items-center gap-1 rounded-lg border border-[#D4E3FA] bg-white px-2.5 py-1.5 text-xs font-medium text-[#0B152B] hover:border-[#0052FF] transition-colors"
+                          >
+                            <span>Adjust circle fit</span>
+                          </button>
+                        )}
+                        {avatarUrl && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setAvatarUrl("");
+                              setCropDraft(null);
+                            }}
+                            className="inline-flex items-center gap-1 rounded-lg border border-[#D4E3FA] bg-white px-2.5 py-1.5 text-xs font-medium text-[#4D6699] hover:text-rose-600 transition-colors"
+                          >
+                            <X className="h-3.5 w-3.5" />
+                            <span>Remove</span>
+                          </button>
+                        )}
+                      </div>
+                      <input
+                        type="text"
+                        value={avatarUrl.startsWith("data:") ? "" : avatarUrl}
+                        onChange={(e) => setAvatarUrl(e.target.value)}
+                        placeholder={avatarUrl.startsWith("data:") ? "Uploaded image ready (or paste an https:// URL)" : "Or paste an image URL (https://...)"}
+                        className="h-8 w-full rounded-lg border border-[#D4E3FA] bg-white px-2.5 text-[11px] text-[#0B152B] focus:border-[#0052FF] focus:outline-none"
+                      />
                     </div>
-                  ) : (
-                    <div className="h-14 w-14 rounded-2xl bg-[#0052FF] text-white flex items-center justify-center text-lg font-black shrink-0">
-                      {(displayName || "N")[0].toUpperCase()}
+                  </div>
+
+                  {cropDraft && (
+                    <div className="rounded-xl border border-[#D4E3FA] bg-white p-4 space-y-3">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-xs font-bold text-[#0B152B]">
+                          Circle Fit &amp; Zoom
+                        </span>
+                        <span className="text-[11px] font-mono text-[#4D6699]">
+                          {Math.round(cropDraft.zoom * 100)}%
+                        </span>
+                      </div>
+                      <div className="flex flex-col sm:flex-row items-center gap-4">
+                        <div className="h-24 w-24 rounded-full overflow-hidden border-2 border-[#0052FF] bg-[#F4F8FF] shrink-0 relative">
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img
+                            src={cropDraft.src}
+                            alt="Circle crop preview"
+                            style={{
+                              transform: `translate(${cropDraft.offsetX}%, ${cropDraft.offsetY}%) scale(${cropDraft.zoom})`,
+                              transformOrigin: "center center",
+                            }}
+                            className="h-full w-full object-cover transition-transform duration-75"
+                          />
+                        </div>
+                        <div className="flex-1 w-full space-y-2">
+                          <label className="flex items-center justify-between gap-3 text-[11px] font-medium text-[#243B6B]">
+                            <span className="w-16 shrink-0">Zoom</span>
+                            <input
+                              type="range"
+                              min={1}
+                              max={2.2}
+                              step={0.02}
+                              value={cropDraft.zoom}
+                              onChange={(e) =>
+                                setCropDraft((prev) => (prev ? { ...prev, zoom: Number(e.target.value) } : null))
+                              }
+                              className="w-full accent-[#0052FF]"
+                            />
+                          </label>
+                          <label className="flex items-center justify-between gap-3 text-[11px] font-medium text-[#243B6B]">
+                            <span className="w-16 shrink-0">Left / Right</span>
+                            <input
+                              type="range"
+                              min={-40}
+                              max={40}
+                              step={1}
+                              value={cropDraft.offsetX}
+                              onChange={(e) =>
+                                setCropDraft((prev) => (prev ? { ...prev, offsetX: Number(e.target.value) } : null))
+                              }
+                              className="w-full accent-[#0052FF]"
+                            />
+                          </label>
+                          <label className="flex items-center justify-between gap-3 text-[11px] font-medium text-[#243B6B]">
+                            <span className="w-16 shrink-0">Up / Down</span>
+                            <input
+                              type="range"
+                              min={-40}
+                              max={40}
+                              step={1}
+                              value={cropDraft.offsetY}
+                              onChange={(e) =>
+                                setCropDraft((prev) => (prev ? { ...prev, offsetY: Number(e.target.value) } : null))
+                              }
+                              className="w-full accent-[#0052FF]"
+                            />
+                          </label>
+                        </div>
+                      </div>
+                      <div className="flex justify-end gap-2">
+                        <Button
+                          type="button"
+                          variant="secondary"
+                          size="sm"
+                          onClick={() => setCropDraft(null)}
+                        >
+                          Cancel
+                        </Button>
+                        <Button type="button" size="sm" onClick={handleApplyCircleCrop}>
+                          Apply circle fit
+                        </Button>
+                      </div>
                     </div>
                   )}
-                  <div className="flex-1 min-w-[200px] space-y-2">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <label className="inline-flex items-center gap-1.5 rounded-lg border border-[#D4E3FA] bg-white px-3 py-1.5 text-xs font-semibold text-[#0B152B] hover:border-[#0052FF] cursor-pointer transition-colors">
-                        <Upload className="h-3.5 w-3.5 text-[#0052FF]" />
-                        <span>Upload Logo / Photo</span>
-                        <input
-                          type="file"
-                          accept="image/png,image/jpeg,image/webp,image/gif"
-                          onChange={handleAvatarFileChange}
-                          className="sr-only"
-                        />
-                      </label>
-                      {avatarUrl && (
-                        <button
-                          type="button"
-                          onClick={() => setAvatarUrl("")}
-                          className="inline-flex items-center gap-1 rounded-lg border border-[#D4E3FA] bg-white px-2.5 py-1.5 text-xs font-medium text-[#4D6699] hover:text-rose-600 transition-colors"
-                        >
-                          <X className="h-3.5 w-3.5" />
-                          <span>Remove</span>
-                        </button>
-                      )}
-                    </div>
-                    <input
-                      type="text"
-                      value={avatarUrl.startsWith("data:") ? "" : avatarUrl}
-                      onChange={(e) => setAvatarUrl(e.target.value)}
-                      placeholder={avatarUrl.startsWith("data:") ? "Uploaded image ready (or paste an https:// URL)" : "Or paste an image URL (https://...)"}
-                      className="h-8 w-full rounded-lg border border-[#D4E3FA] bg-white px-2.5 text-[11px] text-[#0B152B] focus:border-[#0052FF] focus:outline-none"
-                    />
-                  </div>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -864,7 +992,7 @@ export default function MyPagesBuilderPage() {
                 <div className="space-y-5">
                   <div className="text-center space-y-1.5 pt-2">
                     {avatarUrl ? (
-                      <div className="mx-auto h-14 w-14 rounded-2xl overflow-hidden border border-black/10 bg-white">
+                      <div className="mx-auto h-16 w-16 rounded-full overflow-hidden border border-black/10 bg-white">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
                           src={avatarUrl}
@@ -875,7 +1003,7 @@ export default function MyPagesBuilderPage() {
                     ) : (
                       <div
                         style={{ backgroundColor: validHexOrFallback(accentColor, THEME_PRESETS["ice-blue"].accentColor) }}
-                        className="mx-auto h-14 w-14 rounded-2xl text-white flex items-center justify-center text-lg font-black"
+                        className="mx-auto h-16 w-16 rounded-full text-white flex items-center justify-center text-lg font-black"
                       >
                         {(displayName || "N")[0].toUpperCase()}
                       </div>

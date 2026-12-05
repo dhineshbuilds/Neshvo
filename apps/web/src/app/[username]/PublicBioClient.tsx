@@ -148,7 +148,7 @@ export function PublicBioClient({
         {/* Profile Header */}
         <header className="text-center space-y-2.5">
           {profile.avatarUrl ? (
-            <div className="mx-auto h-20 w-20 rounded-3xl overflow-hidden border border-black/10 bg-white shadow-sm">
+            <div className="mx-auto h-24 w-24 rounded-full overflow-hidden border-2 border-white/80 bg-white shadow-sm">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={profile.avatarUrl}
@@ -159,7 +159,7 @@ export function PublicBioClient({
           ) : (
             <div
               style={{ backgroundColor: resolvedAccent }}
-              className="mx-auto h-20 w-20 rounded-3xl text-white flex items-center justify-center text-2xl font-black shadow-sm"
+              className="mx-auto h-24 w-24 rounded-full text-white flex items-center justify-center text-2xl font-black shadow-sm"
             >
               {profile.displayName[0]?.toUpperCase() || "N"}
             </div>
