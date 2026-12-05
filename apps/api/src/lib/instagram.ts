@@ -373,20 +373,24 @@ export async function getInstagramAccountDetails(
       };
       if (debugRes.ok) {
         const scopes = debugJson.data?.granular_scopes || [];
-        const candidateIds = Array.from(
-          new Set(
-            scopes
-              .filter((s) => s.scope?.startsWith("instagram_") && s.target_ids?.length)
-              .flatMap((s) => s.target_ids || [])
-          )
-        );
+        const igCandidates = scopes
+          .filter((s) => s.scope?.startsWith("instagram_") && s.target_ids?.length)
+          .flatMap((s) => s.target_ids || []);
+        const allCandidates = scopes
+          .filter((s) => s.target_ids?.length)
+          .flatMap((s) => s.target_ids || []);
+        const candidateIds = Array.from(new Set([...igCandidates, ...allCandidates]));
+
+        if (candidateIds.length === 0) {
+          fbErrors.push(`debug_token scopes=[${scopes.map((s) => s.scope).join(",")}] had no target_ids`);
+        }
+
         for (const igId of candidateIds) {
-          const profileUrl = `https://graph.facebook.com/v21.0/${igId}?fields=id,username,name,profile_picture_url&access_token=${encodeURIComponent(accessToken)}`;
+          const profileUrl = `https://graph.facebook.com/v21.0/${igId}?fields=id,username,profile_picture_url&access_token=${encodeURIComponent(accessToken)}`;
           const profileRes = await fetch(profileUrl);
           const ig = (await profileRes.json()) as {
             id?: string;
             username?: string;
-            name?: string;
             profile_picture_url?: string;
             error?: { message?: string };
           };
@@ -394,7 +398,6 @@ export async function getInstagramAccountDetails(
             return {
               id: ig.id,
               username: ig.username,
-              name: ig.name,
               profilePic: ig.profile_picture_url,
               accountType: "BUSINESS",
             };
