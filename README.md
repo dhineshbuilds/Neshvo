@@ -303,7 +303,7 @@ Everything else: open a GitHub Issue in this repo → https://github.com/Abi-de-
 
 ## 📄 License
 
-**MIT** — free to use, customize, fork and self-host forever. If it made your life easier, star the repo!
+**MIT** — free to use, customize, fork and self-host forever. If it made your life easier, ⭐ star the repo!
 
 <div align="center">
 <p><sub>Built with ❤️ and Next.js · Powered by <a href="https://neon.tech">Neon</a> Postgres · Hosted on <a href="https://vercel.com">Vercel</a></sub></p>
