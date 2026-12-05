@@ -12,6 +12,7 @@ import {
   EyeOff,
   Loader2,
   MessageCircle,
+  Pencil,
   Plus,
   QrCode,
   Trash2,
@@ -156,6 +157,14 @@ export default function MyPagesBuilderPage() {
   const [blockSubtitle, setBlockSubtitle] = useState("");
   const [blockUrl, setBlockUrl] = useState("");
   const [blockIntentTag, setBlockIntentTag] = useState("");
+  const [editingBlock, setEditingBlock] = useState<{
+    id: string;
+    type: string;
+    title: string;
+    subtitle: string;
+    url: string;
+  } | null>(null);
+  const [savingEditBlock, setSavingEditBlock] = useState(false);
 
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -368,6 +377,52 @@ export default function MyPagesBuilderPage() {
     if (res.ok) {
       const data = (await res.json()) as { blocks: BioBlock[] };
       setBlocks(data.blocks);
+      if (editingBlock?.id === blockId) {
+        setEditingBlock(null);
+      }
+    }
+  }
+
+  async function handleSaveEditBlock(e: React.FormEvent) {
+    e.preventDefault();
+    if (!editingBlock) return;
+    if (!editingBlock.title.trim()) {
+      setError("Block title is required.");
+      return;
+    }
+    if (editingBlock.type === "link" && !editingBlock.url.trim()) {
+      setError("Enter a valid URL for this link.");
+      return;
+    }
+
+    setError(null);
+    setNotice(null);
+    setSavingEditBlock(true);
+    try {
+      const res = await fetch(`/api/bio/blocks/${editingBlock.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          title: editingBlock.title,
+          subtitle: editingBlock.subtitle.trim() ? editingBlock.subtitle : null,
+          url:
+            editingBlock.type === "link" || editingBlock.type === "service"
+              ? editingBlock.url.trim() || null
+              : undefined,
+        }),
+      });
+      const data = (await res.json()) as { blocks?: BioBlock[]; error?: string };
+      if (!res.ok || !data.blocks) {
+        setError(data.error || "Could not update block.");
+        return;
+      }
+      setBlocks(data.blocks);
+      setEditingBlock(null);
+      setNotice("Block updated.");
+    } catch {
+      setError("Network error while updating block.");
+    } finally {
+      setSavingEditBlock(false);
     }
   }
 
@@ -872,62 +927,148 @@ export default function MyPagesBuilderPage() {
                 </p>
               ) : (
                 <div className="space-y-2.5">
-                  {blocks.map((block, index) => (
-                    <div
-                      key={block.id}
-                      className="flex items-center justify-between gap-3 rounded-xl border border-[#D4E3FA] bg-white px-3.5 py-2.5"
-                    >
-                      <div className="min-w-0 flex-1">
-                        <div className="flex items-center gap-2">
-                          <span className="rounded bg-[#EBF3FF] px-2 py-0.5 text-[10px] font-semibold uppercase text-[#0052FF]">
-                            {block.type.replace("_", " ")}
-                          </span>
-                          <p className="truncate text-sm font-semibold text-[#0B152B]">{block.title}</p>
+                  {blocks.map((block, index) => {
+                    const isEditing = editingBlock?.id === block.id;
+                    return (
+                      <div
+                        key={block.id}
+                        className="rounded-xl border border-[#D4E3FA] bg-white px-3.5 py-2.5 space-y-3"
+                      >
+                        <div className="flex items-center justify-between gap-3">
+                          <div className="min-w-0 flex-1">
+                            <div className="flex items-center gap-2">
+                              <span className="rounded bg-[#EBF3FF] px-2 py-0.5 text-[10px] font-semibold uppercase text-[#0052FF]">
+                                {block.type.replace("_", " ")}
+                              </span>
+                              <p className="truncate text-sm font-semibold text-[#0B152B]">{block.title}</p>
+                            </div>
+                            {(block.subtitle || block.url) && (
+                              <p className="truncate text-xs text-[#4D6699] mt-0.5">{block.url || block.subtitle}</p>
+                            )}
+                          </div>
+
+                          <div className="flex items-center gap-1.5 shrink-0">
+                            <span className="text-[11px] font-mono text-[#4D6699] mr-1">{block.clicks} clicks</span>
+                            <button
+                              type="button"
+                              disabled={index === 0}
+                              onClick={() => handleBlockAction(block.id, { direction: "up" })}
+                              className="signal-icon-button !h-8 !w-8"
+                              aria-label="Move up"
+                            >
+                              <ArrowUp className="h-3.5 w-3.5" />
+                            </button>
+                            <button
+                              type="button"
+                              disabled={index === blocks.length - 1}
+                              onClick={() => handleBlockAction(block.id, { direction: "down" })}
+                              className="signal-icon-button !h-8 !w-8"
+                              aria-label="Move down"
+                            >
+                              <ArrowDown className="h-3.5 w-3.5" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setEditingBlock(
+                                  isEditing
+                                    ? null
+                                    : {
+                                        id: block.id,
+                                        type: block.type,
+                                        title: block.title,
+                                        subtitle: block.subtitle || "",
+                                        url: block.url || "",
+                                      }
+                                )
+                              }
+                              className={`signal-icon-button !h-8 !w-8 ${isEditing ? "border-[#0052FF] text-[#0052FF]" : ""}`}
+                              aria-label="Edit block"
+                            >
+                              <Pencil className="h-3.5 w-3.5" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleBlockAction(block.id, { isActive: !block.isActive })}
+                              className="signal-icon-button !h-8 !w-8"
+                              aria-label={block.isActive ? "Hide block" : "Show block"}
+                            >
+                              {block.isActive ? <Eye className="h-3.5 w-3.5" /> : <EyeOff className="h-3.5 w-3.5" />}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteBlock(block.id)}
+                              className="signal-icon-button !h-8 !w-8 text-rose-600 hover:text-rose-700"
+                              aria-label="Delete block"
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                            </button>
+                          </div>
                         </div>
-                        {(block.subtitle || block.url) && (
-                          <p className="truncate text-xs text-[#4D6699] mt-0.5">{block.url || block.subtitle}</p>
+
+                        {isEditing && editingBlock && (
+                          <form
+                            onSubmit={handleSaveEditBlock}
+                            className="rounded-lg border border-[#E2ECFC] bg-[#F8FBFF] p-3 space-y-2.5"
+                          >
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                              <input
+                                type="text"
+                                required
+                                value={editingBlock.title}
+                                onChange={(e) =>
+                                  setEditingBlock((prev) => (prev ? { ...prev, title: e.target.value } : null))
+                                }
+                                placeholder="Block title"
+                                className="h-9 rounded-lg border border-[#D4E3FA] bg-white px-3 text-xs text-[#0B152B] focus:border-[#0052FF] focus:outline-none"
+                              />
+                              {editingBlock.type !== "heading" && (
+                                <input
+                                  type="text"
+                                  value={editingBlock.subtitle}
+                                  onChange={(e) =>
+                                    setEditingBlock((prev) => (prev ? { ...prev, subtitle: e.target.value } : null))
+                                  }
+                                  placeholder={
+                                    editingBlock.type === "intent_funnel"
+                                      ? "Options (comma-separated)"
+                                      : "Subtitle (optional)"
+                                  }
+                                  className="h-9 rounded-lg border border-[#D4E3FA] bg-white px-3 text-xs text-[#0B152B] focus:border-[#0052FF] focus:outline-none"
+                                />
+                              )}
+                            </div>
+                            {(editingBlock.type === "link" || editingBlock.type === "service") && (
+                              <input
+                                type="text"
+                                required={editingBlock.type === "link"}
+                                value={editingBlock.url}
+                                onChange={(e) =>
+                                  setEditingBlock((prev) => (prev ? { ...prev, url: e.target.value } : null))
+                                }
+                                placeholder="https://..."
+                                className="h-9 w-full rounded-lg border border-[#D4E3FA] bg-white px-3 text-xs text-[#0B152B] focus:border-[#0052FF] focus:outline-none"
+                              />
+                            )}
+                            <div className="flex justify-end gap-2">
+                              <Button
+                                type="button"
+                                variant="secondary"
+                                size="sm"
+                                onClick={() => setEditingBlock(null)}
+                              >
+                                Cancel
+                              </Button>
+                              <Button type="submit" size="sm" disabled={savingEditBlock} className="gap-1.5">
+                                {savingEditBlock && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+                                <span>Save changes</span>
+                              </Button>
+                            </div>
+                          </form>
                         )}
                       </div>
-
-                      <div className="flex items-center gap-1.5 shrink-0">
-                        <span className="text-[11px] font-mono text-[#4D6699] mr-1">{block.clicks} clicks</span>
-                        <button
-                          type="button"
-                          disabled={index === 0}
-                          onClick={() => handleBlockAction(block.id, { direction: "up" })}
-                          className="signal-icon-button !h-8 !w-8"
-                          aria-label="Move up"
-                        >
-                          <ArrowUp className="h-3.5 w-3.5" />
-                        </button>
-                        <button
-                          type="button"
-                          disabled={index === blocks.length - 1}
-                          onClick={() => handleBlockAction(block.id, { direction: "down" })}
-                          className="signal-icon-button !h-8 !w-8"
-                          aria-label="Move down"
-                        >
-                          <ArrowDown className="h-3.5 w-3.5" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleBlockAction(block.id, { isActive: !block.isActive })}
-                          className="signal-icon-button !h-8 !w-8"
-                          aria-label={block.isActive ? "Hide block" : "Show block"}
-                        >
-                          {block.isActive ? <Eye className="h-3.5 w-3.5" /> : <EyeOff className="h-3.5 w-3.5" />}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleDeleteBlock(block.id)}
-                          className="signal-icon-button !h-8 !w-8 text-rose-600 hover:text-rose-700"
-                          aria-label="Delete block"
-                        >
-                          <Trash2 className="h-3.5 w-3.5" />
-                        </button>
-                      </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               )}
             </SignalPanel>
