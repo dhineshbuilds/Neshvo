@@ -1,0 +1,97 @@
+/* ============================================================
+   BRAND THEME CONFIG — Neshvo (by Dhineshbuilds)
+   Profile & App Icon Palette: Ice Blue-White / Electric Blue / Cyan / Midnight Navy
+   ============================================================ */
+
+:root {
+  /* ---------- EDITORIAL REFERENCE DESIGN TOKENS ---------- */
+  --bg: #F4F8FF;
+  --bg-glow: #E6F0FF;
+  --surface: #FFFFFF;
+  --surface-muted: #EDF4FF;
+  --border: #D4E3FA;
+  --border-strong: #93C5FD;
+  --text: #0B152B;
+  --text-muted: #4D6699;
+  --text-secondary: #243B6B;
+  --watermark-top: #C7DBFA;
+  --watermark-bot: #E8F1FF;
+  --accent: #0052FF;
+  --accent-hover: #0040D1;
+  --accent-script: #0052FF;
+  --radius-card: 20px;
+  --radius-btn: 12px;
+
+  /* ---------- 1. BRAND / CORE PALETTE (Tokens) ---------- */
+  --primary: #0052FF;
+  --secondary: #EBF3FF;
+  --accent: #00B8FF;
+  --muted: #E3EEFF;
+
+  /* ---------- 2. STATE ---------- */
+  --destructive: #E11D48;
+
+  /* ---------- 3. SURFACES & CANVAS ---------- */
+  --background: #F4F8FF;
+  --sidebar: #FFFFFF;
+  --sidebar-primary: #0052FF;
+  --sidebar-accent: #EBF3FF;
+  --sidebar-border: #D4E3FA;
+
+  /* ---------- 4. BORDERS & INPUTS ---------- */
+  --border: #D4E3FA;
+  --input: #E3EEFF;
+  --ring: #00B8FF;
+
+  /* ---------- 5. CHARTS ---------- */
+  --chart-1: #0052FF;
+  --chart-2: #00B8FF;
+  --chart-3: #38BDF8;
+  --chart-4: #0040D1;
+  --chart-5: #071A4B;
+
+  /* ---------- 6. DERIVED SEMANTIC ROLES ---------- */
+  --color-primary: #0052FF;
+  --color-primary-hover: #0040D1;
+  --color-primary-active: #071A4B;
+  --color-primary-light: #EBF3FF;
+
+  --color-secondary: #EBF3FF;
+  --color-secondary-hover: #D6E7FF;
+  --color-secondary-light: #F4F8FF;
+
+  --color-accent: #00B8FF;
+  --color-accent-hover: #0052FF;
+  --color-accent-active: #0040D1;
+  --color-accent-light: #E6F7FF;
+
+  /* Surfaces */
+  --bg-app: #F4F8FF;
+  --bg-surface: #FFFFFF;
+  --bg-surface-alt: #EDF4FF;
+  --bg-dark: #DFEBFD;
+  --bg-dark-alt: #D4E3FA;
+
+  /* Typography Colors */
+  --text-primary: #0B152B;
+  --text-secondary: #243B6B;
+  --text-muted: #4D6699;
+  --text-on-dark: #0B152B;
+  --text-on-accent: #FFFFFF;
+  --text-on-primary: #FFFFFF;
+  --text-link: #0052FF;
+
+  /* Borders & Lines */
+  --border-default: #D4E3FA;
+  --border-strong: #0052FF;
+  --border-dark: #B6CEF7;
+
+  /* State Semantics */
+  --state-success: #0052FF;
+  --state-success-bg: #EBF3FF;
+  --state-warning: #D97706;
+  --state-warning-bg: #FEF3C7;
+
+  --live-indicator: #00B8FF;
+  --live-indicator-bg: #E0F7FF;
+}
