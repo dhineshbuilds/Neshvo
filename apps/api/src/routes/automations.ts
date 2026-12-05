@@ -2,6 +2,7 @@ import { Hono } from "hono";
 import { z } from "zod";
 import { getRequestUser } from "../lib/auth";
 import { prisma } from "../lib/prisma";
+import { normalizeAutomationKeywords } from "../lib/automation-keywords";
 
 const createAutomationSchema = z.object({
   connectionId: z.string().min(1),
@@ -9,7 +10,7 @@ const createAutomationSchema = z.object({
   mediaId: z.string().nullable().optional(),
   mediaThumbnail: z.string().nullable().optional(),
   mediaCaption: z.string().nullable().optional(),
-  keywords: z.array(z.string()).default(["ACCESS"]),
+  keywords: z.array(z.string()).default(["ACCESS"]).transform(normalizeAutomationKeywords),
   matchMode: z.enum(["contains", "exact", "any_comment"]).default("contains"),
   dmText: z.string().min(1, "DM text is required").max(1000, "Max 1000 characters"),
   dmVariantB: z.string().max(1000).optional().nullable(),
@@ -29,7 +30,7 @@ const updateAutomationSchema = z.object({
   mediaId: z.string().nullable().optional(),
   mediaThumbnail: z.string().nullable().optional(),
   mediaCaption: z.string().nullable().optional(),
-  keywords: z.array(z.string()).optional(),
+  keywords: z.array(z.string()).transform(normalizeAutomationKeywords).optional(),
   matchMode: z.enum(["contains", "exact", "any_comment"]).optional(),
   dmText: z.string().min(1).max(1000).optional(),
   dmVariantB: z.string().max(1000).optional().nullable(),

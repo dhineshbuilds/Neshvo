@@ -40,6 +40,7 @@ webhooksRouter.post("/instagram/:userId", async (c) => {
     const signature = c.req.header("x-hub-signature-256") ?? null;
     const config = await getMetaAppConfigForUser(userId);
     if (!config?.appSecret || !verifyWebhookSignature(rawBody, signature, [config.appSecret], false)) {
+      console.warn("[Instagram webhook] Rejected signature", { userId, hasConfig: Boolean(config?.appSecret), hasSignature: Boolean(signature) });
       return c.json({ received: true }, 200);
     }
 

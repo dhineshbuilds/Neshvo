@@ -6,6 +6,18 @@ import { getMetaAppConfigForUser } from "./meta-app-config";
 const GRAPH_API_VERSION = "v21.0";
 const GRAPH_BASE = "https://graph.instagram.com";
 
+export function buildInstagramActionUrl(
+  accountId: string, edge: string, accessToken: string,
+  config?: { configId?: string | null; appSecret?: string } | null
+): string {
+  const base = config?.configId ? "https://graph.facebook.com" : GRAPH_BASE;
+  const url = new URL(`${base}/${GRAPH_API_VERSION}/${encodeURIComponent(accountId)}/${edge}`);
+  if (config?.appSecret) {
+    url.searchParams.set("appsecret_proof", crypto.createHmac("sha256", config.appSecret).update(accessToken).digest("hex"));
+  }
+  return url.toString();
+}
+
 export interface InstagramMediaItem {
   id: string;
   caption?: string;
@@ -571,9 +583,11 @@ export async function getInstagramAccountDetails(
 /**
  * Subscribes the Instagram account to webhooks (comments, messages).
  */
-export async function subscribeToWebhooks(accessToken: string): Promise<boolean> {
-  const proof = generateAppSecretProof(accessToken);
-  const url = `${GRAPH_BASE}/${GRAPH_API_VERSION}/me/subscribed_apps${proof ? `?appsecret_proof=${proof}` : ""}`;
+export async function subscribeToWebhooks(
+  accessToken: string, igUserId: string,
+  config?: { configId?: string | null; appSecret?: string } | null
+): Promise<boolean> {
+  const url = buildInstagramActionUrl(igUserId, "subscribed_apps", accessToken, config);
   const res = await fetch(url, {
     method: "POST",
     headers: {
@@ -709,8 +723,8 @@ export async function sendPrivateReply(params: {
     messageText += `\n\n${label}${params.linkUrl}`;
   }
 
-  const proof = generateAppSecretProof(decryptedToken);
-  const url = `${GRAPH_BASE}/${GRAPH_API_VERSION}/me/messages${proof ? `?appsecret_proof=${proof}` : ""}`;
+  const config = await getMetaAppConfigForUser(connection.userId);
+  const url = buildInstagramActionUrl(connection.igUserId, "messages", decryptedToken, config);
   const res = await fetch(url, {
     method: "POST",
     headers: {
@@ -847,8 +861,8 @@ export async function sendDirectMessage(params: {
     return { messageId: `mock_dm_${Date.now()}_${params.recipientIgSid}` };
   }
 
-  const proof = generateAppSecretProof(decryptedToken);
-  const url = `${GRAPH_BASE}/${GRAPH_API_VERSION}/me/messages${proof ? `?appsecret_proof=${proof}` : ""}`;
+  const config = await getMetaAppConfigForUser(connection.userId);
+  const url = buildInstagramActionUrl(connection.igUserId, "messages", decryptedToken, config);
 
   const requestBody: {
     recipient: { id: string };
@@ -909,8 +923,8 @@ export async function sendPublicReply(params: {
   if (decryptedToken.startsWith("mock_")) {
     return { replyId: `mock_reply_${Date.now()}_${params.commentId}` };
   }
-  const proof = generateAppSecretProof(decryptedToken);
-  const url = `${GRAPH_BASE}/${GRAPH_API_VERSION}/${params.commentId}/replies${proof ? `?appsecret_proof=${proof}` : ""}`;
+  const config = await getMetaAppConfigForUser(connection.userId);
+  const url = buildInstagramActionUrl(params.commentId, "replies", decryptedToken, config);
 
   const res = await fetch(url, {
     method: "POST",

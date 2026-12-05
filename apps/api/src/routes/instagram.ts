@@ -212,9 +212,14 @@ instagramRouter.get("/callback", async (c) => {
       },
     });
 
-    await subscribeToWebhooks(longLived.accessToken).catch((err) => {
+    const subscribed = await subscribeToWebhooks(longLived.accessToken, accountDetails.id, userMetaConfig).catch((err) => {
       console.warn("Webhook subscription warning:", err);
+      return false;
     });
+
+    if (!subscribed) {
+      return c.redirect(`${appUrl}/instagram?error=${encodeURIComponent("Instagram connected, but comment notifications could not be enabled. Check your Meta app webhook permissions and reconnect.")}`);
+    }
 
     return c.redirect(`${appUrl}/instagram?connected=true`);
   } catch (err: unknown) {
