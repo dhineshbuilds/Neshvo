@@ -104,6 +104,14 @@ function normalizeHexInput(raw: string): string {
   return `#${withoutHashes}`;
 }
 
+function deriveUsernameFromDisplayName(name: string): string {
+  return name
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9_-]+/g, "")
+    .slice(0, 30);
+}
+
 const BLOCK_TYPES = [
   { value: "link", label: "Link Button" },
   { value: "intent_funnel", label: "Smart Conversion Funnel" },
@@ -252,38 +260,47 @@ export default function MyPagesBuilderPage() {
     img.src = cropDraft.src;
   }
 
+  async function saveProfileRequest(): Promise<BioProfile | null> {
+    const resolvedUsername = username.trim() || deriveUsernameFromDisplayName(displayName);
+    const res = await fetch("/api/bio/profile", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        username: resolvedUsername,
+        displayName,
+        headline,
+        bio,
+        avatarUrl: avatarUrl.trim() || null,
+        whatsappNumber,
+        upiId,
+        theme,
+        bgColor: validHexOrFallback(bgColor, THEME_PRESETS["ice-blue"].bgColor),
+        cardColor: validHexOrFallback(cardColor, THEME_PRESETS["ice-blue"].cardColor),
+        accentColor: validHexOrFallback(accentColor, THEME_PRESETS["ice-blue"].accentColor),
+        textColor: validHexOrFallback(textColor, THEME_PRESETS["ice-blue"].textColor),
+        isPublished,
+      }),
+    });
+    const data = (await res.json()) as { profile?: BioProfile; error?: string };
+    if (!res.ok || !data.profile) {
+      setError(data.error || "Could not save profile.");
+      return null;
+    }
+    setProfile(data.profile);
+    setUsername(data.profile.username);
+    return data.profile;
+  }
+
   async function handleSaveProfile(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
     setNotice(null);
     setSavingProfile(true);
     try {
-      const res = await fetch("/api/bio/profile", {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          username,
-          displayName,
-          headline,
-          bio,
-          avatarUrl: avatarUrl.trim() || null,
-          whatsappNumber,
-          upiId,
-          theme,
-          bgColor: validHexOrFallback(bgColor, THEME_PRESETS["ice-blue"].bgColor),
-          cardColor: validHexOrFallback(cardColor, THEME_PRESETS["ice-blue"].cardColor),
-          accentColor: validHexOrFallback(accentColor, THEME_PRESETS["ice-blue"].accentColor),
-          textColor: validHexOrFallback(textColor, THEME_PRESETS["ice-blue"].textColor),
-          isPublished,
-        }),
-      });
-      const data = (await res.json()) as { profile?: BioProfile; error?: string };
-      if (!res.ok || !data.profile) {
-        setError(data.error || "Could not save profile.");
-        return;
+      const saved = await saveProfileRequest();
+      if (saved) {
+        setNotice("Profile saved.");
       }
-      setProfile(data.profile);
-      setNotice("Profile saved.");
     } catch {
       setError("Network error while saving profile.");
     } finally {
@@ -297,6 +314,14 @@ export default function MyPagesBuilderPage() {
     setNotice(null);
     setAddingBlock(true);
     try {
+      if (!profile) {
+        if (!displayName.trim()) {
+          setError("Enter your Display Name first.");
+          return;
+        }
+        const saved = await saveProfileRequest();
+        if (!saved) return;
+      }
       const res = await fetch("/api/bio/blocks", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -418,10 +443,10 @@ export default function MyPagesBuilderPage() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* LEFT: Editor & Enquiries */}
           <div className="lg:col-span-7 space-y-6">
-            {/* 1. Profile & Handle */}
+            {/* 1. Profile */}
             <SignalPanel className="p-6">
-              <h2 className="text-base font-bold text-[#0B152B] mb-4">Profile &amp; Username</h2>
-              <form onSubmit={handleSaveProfile} className="space-y-4">
+              <h2 className="text-base font-bold text-[#0B152B] mb-4">Profile</h2>
+              <form id="bio-profile-form" onSubmit={handleSaveProfile} className="space-y-4">
                 {/* Profile Photo / Logo */}
                 <div className="rounded-xl border border-[#D4E3FA] bg-[#F8FBFF] p-3.5 space-y-3">
                   <div className="flex flex-wrap items-center gap-4">
@@ -573,38 +598,26 @@ export default function MyPagesBuilderPage() {
                   )}
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label htmlFor="bio-username" className="block text-xs font-semibold text-[#0B152B] mb-1.5">
-                      Claim Username
-                    </label>
-                    <div className="flex items-center rounded-xl border border-[#D4E3FA] bg-[#F8FBFF] px-3 h-10 focus-within:border-[#0052FF] focus-within:bg-white">
-                      <span className="text-xs text-[#4D6699] mr-1 shrink-0">/</span>
-                      <input
-                        id="bio-username"
-                        type="text"
-                        required
-                        value={username}
-                        onChange={(e) => setUsername(e.target.value.toLowerCase().replace(/[^a-z0-9_-]/g, ""))}
-                        placeholder="dhineshbuilds"
-                        className="w-full bg-transparent text-xs sm:text-sm font-mono text-[#0B152B] focus:outline-none"
-                      />
-                    </div>
-                  </div>
-                  <div>
-                    <label htmlFor="bio-display-name" className="block text-xs font-semibold text-[#0B152B] mb-1.5">
-                      Display Name
-                    </label>
-                    <input
-                      id="bio-display-name"
-                      type="text"
-                      required
-                      value={displayName}
-                      onChange={(e) => setDisplayName(e.target.value)}
-                      placeholder="DhineshBuilds"
-                      className="h-10 w-full rounded-xl border border-[#D4E3FA] bg-[#F8FBFF] px-3.5 text-xs sm:text-sm text-[#0B152B] focus:border-[#0052FF] focus:bg-white focus:outline-none"
-                    />
-                  </div>
+                <div>
+                  <label htmlFor="bio-display-name" className="block text-xs font-semibold text-[#0B152B] mb-1.5">
+                    Display Name
+                  </label>
+                  <input
+                    id="bio-display-name"
+                    type="text"
+                    required
+                    value={displayName}
+                    onChange={(e) => {
+                      const nextName = e.target.value;
+                      setDisplayName(nextName);
+                      setUsername(deriveUsernameFromDisplayName(nextName));
+                    }}
+                    placeholder="DhineshBuilds"
+                    className="h-10 w-full rounded-xl border border-[#D4E3FA] bg-[#F8FBFF] px-3.5 text-xs sm:text-sm text-[#0B152B] focus:border-[#0052FF] focus:bg-white focus:outline-none"
+                  />
+                  <p className="mt-1.5 text-[11px] font-mono text-[#4D6699]">
+                    Public link: {origin}/{username || deriveUsernameFromDisplayName(displayName) || "yourname"}
+                  </p>
                 </div>
 
                 <div>
@@ -779,21 +792,6 @@ export default function MyPagesBuilderPage() {
                   </div>
                 </div>
 
-                <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-                  <label className="inline-flex items-center gap-2 text-xs font-medium text-[#243B6B] cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={isPublished}
-                      onChange={(e) => setIsPublished(e.target.checked)}
-                      className="h-4 w-4 rounded border-[#D4E3FA] accent-[#0052FF]"
-                    />
-                    <span>Publish public profile</span>
-                  </label>
-                  <Button type="submit" disabled={savingProfile} className="gap-2">
-                    {savingProfile && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-                    <span>Save profile</span>
-                  </Button>
-                </div>
               </form>
             </SignalPanel>
 
@@ -966,6 +964,23 @@ export default function MyPagesBuilderPage() {
                 </div>
               )}
             </SignalPanel>
+
+            {/* Save Profile Bar (at the very end) */}
+            <SignalPanel className="p-5 flex flex-wrap items-center justify-between gap-3">
+              <label className="inline-flex items-center gap-2 text-xs font-medium text-[#243B6B] cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={isPublished}
+                  onChange={(e) => setIsPublished(e.target.checked)}
+                  className="h-4 w-4 rounded border-[#D4E3FA] accent-[#0052FF]"
+                />
+                <span>Publish public profile</span>
+              </label>
+              <Button type="submit" form="bio-profile-form" disabled={savingProfile} className="gap-2">
+                {savingProfile && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+                <span>Save profile</span>
+              </Button>
+            </SignalPanel>
           </div>
 
           {/* RIGHT: Live Preview & QR Code */}
@@ -1064,12 +1079,22 @@ export default function MyPagesBuilderPage() {
 
             {publicUrl && (
               <SignalPanel className="p-5 flex items-center justify-between gap-4">
-                <div className="space-y-1 min-w-0">
+                <div className="space-y-2 min-w-0 flex-1">
                   <div className="flex items-center gap-1.5 text-sm font-bold text-[#0B152B]">
                     <QrCode className="h-4 w-4 text-[#0052FF]" />
                     <span>Profile QR Code</span>
                   </div>
                   <p className="text-xs text-[#4D6699] truncate">{publicUrl}</p>
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    size="sm"
+                    onClick={handleCopyUrl}
+                    className="h-8 gap-1.5 px-3 text-xs"
+                  >
+                    {copied ? <Check className="h-3.5 w-3.5 text-emerald-600" /> : <Copy className="h-3.5 w-3.5" />}
+                    <span>{copied ? "Copied link" : "Copy link"}</span>
+                  </Button>
                 </div>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
