@@ -153,20 +153,6 @@ export function AppLayout({ children }: AppLayoutProps) {
             <FreshDMLogo className="transition-transform duration-300 group-hover:scale-[1.02]" />
           </Link>
 
-          <div className="rounded-xl border border-[#D4E3FA] bg-[#F8FBFF] px-3 py-2.5">
-            <div className="flex items-center gap-2.5">
-              <LiveDot tone={isConnected ? "success" : "muted"} size="sm" />
-              <div className="min-w-0">
-                <p className="truncate text-[11px] font-semibold text-[#0B152B]">
-                  {isConnected ? `@${connection?.username}` : "Engine offline"}
-                </p>
-                <p className="truncate text-[10.5px] text-[#4D6699]">
-                  {isConnected ? "Listening for comments" : "Connect Instagram to start"}
-                </p>
-              </div>
-            </div>
-          </div>
-
           <nav aria-label="Workspace navigation" className="space-y-1">
             <p className="px-3 pb-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#4D6699]">
               Workspace

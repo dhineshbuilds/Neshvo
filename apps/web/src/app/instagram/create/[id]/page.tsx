@@ -477,8 +477,8 @@ export default function AutomationCreatePage() {
                       isCurrent
                         ? "bg-[#EBF3FF] border-[#0052FF] ring-1 ring-[#0052FF]/40 text-[#0052FF] font-bold shadow-md"
                         : isCompleted
-                        ? "bg-[#0A080C] border-emerald-500/30 text-emerald-400 cursor-pointer"
-                        : "bg-[#0A080C] border-white/[0.08] text-[#8C8890] opacity-60 cursor-not-allowed"
+                        ? "bg-[#F8FBFF] border-emerald-500/30 text-emerald-400 cursor-pointer"
+                        : "bg-[#F8FBFF] border-[#D4E3FA] text-[#4D6699] opacity-60 cursor-not-allowed"
                     }`}
                   >
                     <div className="flex items-center justify-between">
@@ -506,10 +506,10 @@ export default function AutomationCreatePage() {
           {currentStep === 1 && (
             <div className="space-y-6">
               <div className="space-y-1">
-                <h2 className="text-xl sm:text-2xl font-bold text-white">
+                <h2 className="text-xl sm:text-2xl font-bold text-[#0B152B]">
                   What do you want Neshvo to do?
                 </h2>
-                <p className="text-xs sm:text-sm text-[#8C8890]">
+                <p className="text-xs sm:text-sm text-[#4D6699]">
                   Choose what you want to happen when someone interacts with your Instagram account. We&apos;ll guide you through the setup.
                 </p>
               </div>
@@ -521,7 +521,7 @@ export default function AutomationCreatePage() {
                   className={`p-6 rounded-[24px] border cursor-pointer transition-all flex flex-col justify-between space-y-4 ${
                     goal === "send_messages"
                       ? "bg-[#EBF3FF] border-[#0052FF] ring-1 ring-[#0052FF]/40"
-                      : "bg-[#0A080C] border-white/[0.08] hover:border-white/20"
+                      : "bg-[#F8FBFF] border-[#D4E3FA] hover:border-[#93C5FD]"
                   }`}
                 >
                   <div className="space-y-3">
@@ -534,10 +534,10 @@ export default function AutomationCreatePage() {
                       </span>
                     </div>
 
-                    <h3 className="font-bold text-base text-white">
+                    <h3 className="font-bold text-base text-[#0B152B]">
                       Send Messages Automatically
                     </h3>
-                    <p className="text-xs text-[#8C8890] leading-relaxed">
+                    <p className="text-xs text-[#4D6699] leading-relaxed">
                       Automatically reply to comments or messages and send people your links, offers, or free resources.
                     </p>
                   </div>
@@ -558,7 +558,7 @@ export default function AutomationCreatePage() {
                   className={`p-6 rounded-[24px] border cursor-pointer transition-all flex flex-col justify-between space-y-4 ${
                     goal === "collect_email"
                       ? "bg-[#EBF3FF] border-[#0052FF] ring-1 ring-[#0052FF]/40"
-                      : "bg-[#0A080C] border-white/[0.08] hover:border-white/20"
+                      : "bg-[#F8FBFF] border-[#D4E3FA] hover:border-[#93C5FD]"
                   }`}
                 >
                   <div className="space-y-3">
@@ -571,10 +571,10 @@ export default function AutomationCreatePage() {
                       </span>
                     </div>
 
-                    <h3 className="font-bold text-base text-white">
+                    <h3 className="font-bold text-base text-[#0B152B]">
                       Collect Email Addresses
                     </h3>
-                    <p className="text-xs text-[#8C8890] leading-relaxed">
+                    <p className="text-xs text-[#4D6699] leading-relaxed">
                       Collect email addresses from interested followers so you can manage your leads and share the resources they request.
                     </p>
                   </div>
@@ -585,7 +585,7 @@ export default function AutomationCreatePage() {
                 </div>
               </div>
 
-              <div className="pt-4 flex justify-end border-t border-white/[0.06]">
+              <div className="pt-4 flex justify-end border-t border-[#E2ECFC]">
                 <Button
                   onClick={handleContinueFromStep1}
                   className="bg-[#0052FF] hover:bg-[#0040D1] text-white rounded-xl gap-2 px-6 py-2.5 font-bold cursor-pointer"
@@ -603,10 +603,10 @@ export default function AutomationCreatePage() {
           {currentStep === 2 && (
             <div className="space-y-6">
               <div className="space-y-1">
-                <h2 className="text-xl sm:text-2xl font-bold text-white">
+                <h2 className="text-xl sm:text-2xl font-bold text-[#0B152B]">
                   Where do you want Neshvo to reply?
                 </h2>
-                <p className="text-xs sm:text-sm text-[#8C8890]">
+                <p className="text-xs sm:text-sm text-[#4D6699]">
                   Select the places you want Neshvo to monitor. You can select comments, stories, or both!
                 </p>
               </div>
@@ -614,7 +614,7 @@ export default function AutomationCreatePage() {
               <div className="space-y-4">
                 {/* SECTION A: COMMENTS REPLY FLOW (Choose 1 of 3) */}
                 <div className="space-y-3">
-                  <label className="text-xs font-semibold text-[#8C8890] uppercase tracking-wider block">
+                  <label className="text-xs font-semibold text-[#4D6699] uppercase tracking-wider block">
                     1. Choose how you want to reply to comments:
                   </label>
 
@@ -628,7 +628,7 @@ export default function AutomationCreatePage() {
                       className={`p-5 rounded-2xl border cursor-pointer transition-all ${
                         commentReplyFlow === "comment_dm_and_public"
                           ? "bg-[#EBF3FF] border-[#0052FF] ring-1 ring-[#0052FF]/40"
-                          : "bg-[#0A080C] border-white/[0.08] hover:border-white/15"
+                          : "bg-[#F8FBFF] border-[#D4E3FA] hover:border-[#93C5FD]"
                       }`}
                     >
                       <div className="flex items-start justify-between gap-3">
@@ -638,12 +638,12 @@ export default function AutomationCreatePage() {
                           </div>
                           <div className="space-y-1">
                             <div className="flex items-center gap-2">
-                              <span className="font-bold text-base text-white block">Comment → Send Private DM + Reply Publicly</span>
+                              <span className="font-bold text-base text-[#0B152B] block">Comment → Send Private DM + Reply Publicly</span>
                               <span className="px-2 py-0.5 rounded-full bg-[#EBF3FF] border border-[#00B8FF]/30 text-[#0052FF] text-[9px] font-bold uppercase">
                                 Recommended
                               </span>
                             </div>
-                            <p className="text-xs text-[#8C8890] leading-relaxed">
+                            <p className="text-xs text-[#4D6699] leading-relaxed">
                               Sends your follower a private message in DM, and also leaves a friendly comment under their comment so they check their inbox.
                             </p>
                           </div>
@@ -652,7 +652,7 @@ export default function AutomationCreatePage() {
                           className={`h-5 w-5 rounded-full border flex items-center justify-center shrink-0 ${
                             commentReplyFlow === "comment_dm_and_public"
                               ? "bg-[#0052FF] border-[#0052FF] text-white"
-                              : "border-white/20"
+                              : "border-[#D4E3FA]"
                           }`}
                         >
                           {commentReplyFlow === "comment_dm_and_public" && <Check className="h-3.5 w-3.5" />}
@@ -669,7 +669,7 @@ export default function AutomationCreatePage() {
                       className={`p-5 rounded-2xl border cursor-pointer transition-all ${
                         commentReplyFlow === "comment_dm_only"
                           ? "bg-[#EBF3FF] border-[#0052FF] ring-1 ring-[#0052FF]/40"
-                          : "bg-[#0A080C] border-white/[0.08] hover:border-white/15"
+                          : "bg-[#F8FBFF] border-[#D4E3FA] hover:border-[#93C5FD]"
                       }`}
                     >
                       <div className="flex items-start justify-between gap-3">
@@ -678,8 +678,8 @@ export default function AutomationCreatePage() {
                             <Send className="h-5 w-5 text-[#0052FF]" />
                           </div>
                           <div className="space-y-1">
-                            <span className="font-bold text-base text-white block">Only Send Private DM</span>
-                            <p className="text-xs text-[#8C8890] leading-relaxed">
+                            <span className="font-bold text-base text-[#0B152B] block">Only Send Private DM</span>
+                            <p className="text-xs text-[#4D6699] leading-relaxed">
                               Sends your message and link privately to their DM inbox with zero public comment underneath their comment.
                             </p>
                           </div>
@@ -688,7 +688,7 @@ export default function AutomationCreatePage() {
                           className={`h-5 w-5 rounded-full border flex items-center justify-center shrink-0 ${
                             commentReplyFlow === "comment_dm_only"
                               ? "bg-[#0052FF] border-[#0052FF] text-white"
-                              : "border-white/20"
+                              : "border-[#D4E3FA]"
                           }`}
                         >
                           {commentReplyFlow === "comment_dm_only" && <Check className="h-3.5 w-3.5" />}
@@ -705,7 +705,7 @@ export default function AutomationCreatePage() {
                       className={`p-5 rounded-2xl border cursor-pointer transition-all ${
                         commentReplyFlow === "comment_public_only"
                           ? "bg-[#EBF3FF] border-[#0052FF] ring-1 ring-[#0052FF]/40"
-                          : "bg-[#0A080C] border-white/[0.08] hover:border-white/15"
+                          : "bg-[#F8FBFF] border-[#D4E3FA] hover:border-[#93C5FD]"
                       }`}
                     >
                       <div className="flex items-start justify-between gap-3">
@@ -714,8 +714,8 @@ export default function AutomationCreatePage() {
                             <CornerDownRight className="h-5 w-5 text-[#0052FF]" />
                           </div>
                           <div className="space-y-1">
-                            <span className="font-bold text-base text-white block">Only Reply to Public Comment</span>
-                            <p className="text-xs text-[#8C8890] leading-relaxed">
+                            <span className="font-bold text-base text-[#0B152B] block">Only Reply to Public Comment</span>
+                            <p className="text-xs text-[#4D6699] leading-relaxed">
                               Replies publicly under their comment on Instagram without sending a private direct message.
                             </p>
                           </div>
@@ -724,7 +724,7 @@ export default function AutomationCreatePage() {
                           className={`h-5 w-5 rounded-full border flex items-center justify-center shrink-0 ${
                             commentReplyFlow === "comment_public_only"
                               ? "bg-[#0052FF] border-[#0052FF] text-white"
-                              : "border-white/20"
+                              : "border-[#D4E3FA]"
                           }`}
                         >
                           {commentReplyFlow === "comment_public_only" && <Check className="h-3.5 w-3.5" />}
@@ -736,7 +736,7 @@ export default function AutomationCreatePage() {
 
                 {/* SECTION B: STORY MENTIONS (Can be toggled alongside Option 1, 2, or 3) */}
                 <div className="space-y-3 pt-2">
-                  <label className="text-xs font-semibold text-[#8C8890] uppercase tracking-wider block">
+                  <label className="text-xs font-semibold text-[#4D6699] uppercase tracking-wider block">
                     2. Also reply to Instagram Stories? (Optional add-on)
                   </label>
 
@@ -745,7 +745,7 @@ export default function AutomationCreatePage() {
                     className={`p-5 rounded-2xl border cursor-pointer transition-all ${
                       listenOnStories
                         ? "bg-[#EBF3FF] border-[#0052FF] ring-1 ring-[#0052FF]/40"
-                        : "bg-[#0A080C] border-white/[0.08] hover:border-white/15"
+                        : "bg-[#F8FBFF] border-[#D4E3FA] hover:border-[#93C5FD]"
                     }`}
                   >
                     <div className="flex items-start justify-between gap-3">
@@ -755,12 +755,12 @@ export default function AutomationCreatePage() {
                         </div>
                         <div className="space-y-1">
                           <div className="flex items-center gap-2">
-                            <span className="font-bold text-base text-white block">Story Mentions &amp; Replies</span>
+                            <span className="font-bold text-base text-[#0B152B] block">Story Mentions &amp; Replies</span>
                             <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 font-semibold">
                               Viral Growth
                             </span>
                           </div>
-                          <p className="text-xs text-[#8C8890] leading-relaxed">
+                          <p className="text-xs text-[#4D6699] leading-relaxed">
                             Automatically send a private custom thank-you message whenever someone tags your account in their Story or replies to your Story.
                           </p>
                         </div>
@@ -778,7 +778,7 @@ export default function AutomationCreatePage() {
 
                 {/* SECTION C: FORWARDED REEL / POST SHARES IN DM */}
                 <div className="space-y-3 pt-2">
-                  <label className="text-xs font-semibold text-[#8C8890] uppercase tracking-wider block">
+                  <label className="text-xs font-semibold text-[#4D6699] uppercase tracking-wider block">
                     3. Also reply when someone forwards a Reel or Post in DM? (Optional add-on)
                   </label>
 
@@ -787,7 +787,7 @@ export default function AutomationCreatePage() {
                     className={`p-5 rounded-2xl border cursor-pointer transition-all ${
                       replyToReelShares
                         ? "bg-[#EBF3FF] border-[#0052FF] ring-1 ring-[#0052FF]/40"
-                        : "bg-[#0A080C] border-white/[0.08] hover:border-white/15"
+                        : "bg-[#F8FBFF] border-[#D4E3FA] hover:border-[#93C5FD]"
                     }`}
                   >
                     <div className="flex items-start justify-between gap-3">
@@ -797,12 +797,12 @@ export default function AutomationCreatePage() {
                         </div>
                         <div className="space-y-1">
                           <div className="flex items-center gap-2">
-                            <span className="font-bold text-base text-white block">Forwarded Reel &amp; Post Replies</span>
+                            <span className="font-bold text-base text-[#0B152B] block">Forwarded Reel &amp; Post Replies</span>
                             <span className="text-[10px] px-2 py-0.5 rounded-full bg-cyan-500/15 border border-cyan-500/30 text-cyan-300 font-semibold">
                               Direct Shares
                             </span>
                           </div>
-                          <p className="text-xs text-[#8C8890] leading-relaxed">
+                          <p className="text-xs text-[#4D6699] leading-relaxed">
                             Automatically send a helpful reply whenever a follower forwards or shares a Reel/Post into your direct message chat.
                           </p>
                         </div>
@@ -819,11 +819,11 @@ export default function AutomationCreatePage() {
                 </div>
               </div>
 
-              <div className="pt-4 flex items-center justify-between border-t border-white/[0.06]">
+              <div className="pt-4 flex items-center justify-between border-t border-[#E2ECFC]">
                 <Button
                   variant="secondary"
                   onClick={() => goToStep(1)}
-                  className="bg-[#0A080C] border-white/[0.08] text-white rounded-xl gap-1.5 cursor-pointer"
+                  className="bg-white border-[#D4E3FA] text-[#0B152B] hover:bg-[#F8FBFF] rounded-xl gap-1.5 cursor-pointer"
                 >
                   <ArrowLeft className="h-4 w-4" /> Back
                 </Button>
@@ -844,10 +844,10 @@ export default function AutomationCreatePage() {
           {currentStep === 3 && (
             <div className="space-y-6">
               <div className="space-y-1">
-                <h2 className="text-xl sm:text-2xl font-bold text-white">
+                <h2 className="text-xl sm:text-2xl font-bold text-[#0B152B]">
                   Which posts should Neshvo work on?
                 </h2>
-                <p className="text-xs sm:text-sm text-[#8C8890]">
+                <p className="text-xs sm:text-sm text-[#4D6699]">
                   Choose the Instagram posts or Reels where you want Neshvo to reply.
                 </p>
               </div>
@@ -859,11 +859,11 @@ export default function AutomationCreatePage() {
                   className={`p-4 rounded-2xl border cursor-pointer transition-all ${
                     postSelectionMode === "specific"
                       ? "bg-[#EBF3FF] border-[#0052FF] text-[#0052FF] font-bold"
-                      : "bg-[#0A080C] border-white/[0.08] text-[#8C8890]"
+                      : "bg-[#F8FBFF] border-[#D4E3FA] text-[#4D6699]"
                   }`}
                 >
-                  <h3 className="font-bold text-sm text-white">Choose Specific Posts</h3>
-                  <p className="text-xs text-[#8C8890] mt-1">
+                  <h3 className="font-bold text-sm text-[#0B152B]">Choose Specific Posts</h3>
+                  <p className="text-xs text-[#4D6699] mt-1">
                     Select specific posts or Reels from your feed.
                   </p>
                 </div>
@@ -873,11 +873,11 @@ export default function AutomationCreatePage() {
                   className={`p-4 rounded-2xl border cursor-pointer transition-all ${
                     postSelectionMode === "all_posts"
                       ? "bg-[#EBF3FF] border-[#0052FF] text-[#0052FF] font-bold"
-                      : "bg-[#0A080C] border-white/[0.08] text-[#8C8890]"
+                      : "bg-[#F8FBFF] border-[#D4E3FA] text-[#4D6699]"
                   }`}
                 >
-                  <h3 className="font-bold text-sm text-white">Use All My Posts</h3>
-                  <p className="text-xs text-[#8C8890] mt-1">
+                  <h3 className="font-bold text-sm text-[#0B152B]">Use All My Posts</h3>
+                  <p className="text-xs text-[#4D6699] mt-1">
                     Listens on all existing and future Reels &amp; posts.
                   </p>
                 </div>
@@ -887,11 +887,11 @@ export default function AutomationCreatePage() {
                   className={`p-4 rounded-2xl border cursor-pointer transition-all ${
                     postSelectionMode === "next_post"
                       ? "bg-[#EBF3FF] border-[#0052FF] text-[#0052FF] font-bold"
-                      : "bg-[#0A080C] border-white/[0.08] text-[#8C8890]"
+                      : "bg-[#F8FBFF] border-[#D4E3FA] text-[#4D6699]"
                   }`}
                 >
-                  <h3 className="font-bold text-sm text-white">Use My Next Post</h3>
-                  <p className="text-xs text-[#8C8890] mt-1">
+                  <h3 className="font-bold text-sm text-[#0B152B]">Use My Next Post</h3>
+                  <p className="text-xs text-[#4D6699] mt-1">
                     Automatically applies to your next published post.
                   </p>
                 </div>
@@ -902,13 +902,13 @@ export default function AutomationCreatePage() {
                 <div className="space-y-4 pt-2">
                   <div className="flex items-center justify-between gap-3 flex-wrap">
                     <div className="relative flex-1 max-w-sm">
-                      <Search className="h-4 w-4 text-[#8C8890] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                      <Search className="h-4 w-4 text-[#4D6699] absolute left-3.5 top-1/2 -translate-y-1/2" />
                       <input
                         type="text"
                         value={postSearchTerm}
                         onChange={(e) => setPostSearchTerm(e.target.value)}
                         placeholder="Search posts by caption..."
-                        className="w-full h-10 rounded-xl border border-white/[0.08] bg-[#0A080C] pl-10 pr-3 text-xs text-white placeholder-[#6E6A73] outline-none focus:border-[#0040D1]"
+                        className="w-full h-10 rounded-xl border border-[#D4E3FA] bg-[#F8FBFF] pl-10 pr-3 text-xs text-white placeholder-[#6E6A73] outline-none focus:border-[#0040D1]"
                       />
                     </div>
 
@@ -922,7 +922,7 @@ export default function AutomationCreatePage() {
                         variant="secondary"
                         size="sm"
                         onClick={fetchMediaPosts}
-                        className="bg-[#0A080C] border-white/[0.08] text-[#8C8890] hover:text-white rounded-xl text-xs gap-1.5"
+                        className="bg-white border-[#D4E3FA] text-[#4D6699] hover:text-[#0B152B] rounded-xl text-xs gap-1.5"
                       >
                         <RefreshCw className={`h-3 w-3 ${loadingMedia ? "animate-spin text-[#0052FF]" : ""}`} />
                         <span>Refresh Posts</span>
@@ -931,7 +931,7 @@ export default function AutomationCreatePage() {
                   </div>
 
                   {loadingMedia ? (
-                    <div className="h-56 rounded-2xl bg-[#0A080C] border border-white/[0.08] flex items-center justify-center text-xs text-[#8C8890] animate-pulse">
+                    <div className="h-56 rounded-2xl bg-[#F8FBFF] border border-[#D4E3FA] flex items-center justify-center text-xs text-[#4D6699] animate-pulse">
                       Getting your Instagram posts...
                     </div>
                   ) : mediaError ? (
@@ -939,8 +939,8 @@ export default function AutomationCreatePage() {
                       {mediaError}
                     </div>
                   ) : filteredPosts.length === 0 ? (
-                    <div className="p-8 rounded-2xl border border-dashed border-white/[0.12] bg-[#0A080C] text-center space-y-2">
-                      <p className="text-xs text-[#8C8890]">
+                    <div className="p-8 rounded-2xl border border-dashed border-[#D4E3FA] bg-[#F8FBFF] text-center space-y-2">
+                      <p className="text-xs text-[#4D6699]">
                         No posts found. Refresh your posts or check your Instagram connection.
                       </p>
                       <Button size="sm" onClick={fetchMediaPosts} className="bg-[#0052FF] hover:bg-[#0040D1] text-white rounded-xl text-xs">
@@ -949,7 +949,7 @@ export default function AutomationCreatePage() {
                     </div>
                   ) : (
                     /* Perfectly Scrollable Grid */
-                    <div className="p-1 rounded-2xl border border-white/[0.06] bg-[#0A080C]">
+                    <div className="p-1 rounded-2xl border border-[#E2ECFC] bg-[#F8FBFF]">
                       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 max-h-[360px] overflow-y-auto p-3" style={{ overscrollBehavior: "contain" }}>
                         {filteredPosts.map((m) => {
                           const isSelected = selectedPostIds.includes(m.id);
@@ -961,14 +961,14 @@ export default function AutomationCreatePage() {
                               className={`group aspect-[9/13] rounded-2xl overflow-hidden border cursor-pointer relative transition-all ${
                                 isSelected
                                   ? "border-2 border-[#0052FF] ring-2 ring-[#0052FF]/30 shadow-md"
-                                  : "border-white/[0.08] hover:border-white/20"
+                                  : "border-[#D4E3FA] hover:border-[#93C5FD]"
                               }`}
                             >
                               {thumb ? (
                                 // eslint-disable-next-line @next/next/no-img-element
                                 <img src={thumb} alt="Post" className="h-full w-full object-cover" />
                               ) : (
-                                <div className="h-full w-full bg-zinc-900 flex items-center justify-center text-xs text-zinc-500">
+                                <div className="h-full w-full bg-[#EBF3FF] flex items-center justify-center text-xs text-zinc-500">
                                   Post
                                 </div>
                               )}
@@ -1008,11 +1008,11 @@ export default function AutomationCreatePage() {
                 </div>
               )}
 
-              <div className="pt-4 flex items-center justify-between border-t border-white/[0.06]">
+              <div className="pt-4 flex items-center justify-between border-t border-[#E2ECFC]">
                 <Button
                   variant="secondary"
                   onClick={() => goToStep(2)}
-                  className="bg-[#0A080C] border-white/[0.08] text-white rounded-xl gap-1.5 cursor-pointer"
+                  className="bg-white border-[#D4E3FA] text-[#0B152B] hover:bg-[#F8FBFF] rounded-xl gap-1.5 cursor-pointer"
                 >
                   <ArrowLeft className="h-4 w-4" /> Back
                 </Button>
@@ -1033,10 +1033,10 @@ export default function AutomationCreatePage() {
           {currentStep === 4 && (
             <div className="space-y-6">
               <div className="space-y-1">
-                <h2 className="text-xl sm:text-2xl font-bold text-white">
+                <h2 className="text-xl sm:text-2xl font-bold text-[#0B152B]">
                   What should someone say to get your message?
                 </h2>
-                <p className="text-xs sm:text-sm text-[#8C8890]">
+                <p className="text-xs sm:text-sm text-[#4D6699]">
                   Choose the words people can comment or send you to receive an automatic reply.
                 </p>
                 <p className="text-[11px] text-[#0052FF] font-medium pt-0.5">
@@ -1047,7 +1047,7 @@ export default function AutomationCreatePage() {
               <div className="space-y-3">
                 <div className="flex gap-2">
                   <div className="flex-1 space-y-1">
-                    <label className="text-xs font-semibold text-[#8C8890]">Words to look for</label>
+                    <label className="text-xs font-semibold text-[#4D6699]">Words to look for</label>
                     <input
                       type="text"
                       value={keywordInput}
@@ -1059,7 +1059,7 @@ export default function AutomationCreatePage() {
                         }
                       }}
                       placeholder="Type a word, like LINK or GUIDE"
-                      className="w-full h-12 rounded-xl border border-white/[0.08] bg-[#0A080C] px-4 text-sm text-white placeholder-[#6E6A73] outline-none focus:border-[#0040D1] transition"
+                      className="w-full h-12 rounded-xl border border-[#D4E3FA] bg-[#F8FBFF] px-4 text-sm text-[#0B152B] placeholder-[#6E6A73] outline-none focus:border-[#0040D1] transition"
                     />
                   </div>
                   <Button
@@ -1082,7 +1082,7 @@ export default function AutomationCreatePage() {
                       <button
                         type="button"
                         onClick={() => handleRemoveKeyword(kw)}
-                        className="hover:text-white cursor-pointer"
+                        className="hover:text-[#0B152B] cursor-pointer"
                       >
                         ×
                       </button>
@@ -1105,7 +1105,7 @@ export default function AutomationCreatePage() {
                 </div>
 
                 {/* Match Whole Message Only */}
-                <div className="p-4 rounded-2xl border border-white/[0.08] bg-[#130E1A] flex items-start gap-3 mt-4">
+                <div className="p-4 rounded-2xl border border-[#D4E3FA] bg-[#F8FBFF] flex items-start gap-3 mt-4">
                   <input
                     type="checkbox"
                     id="wholeMessageCheck"
@@ -1114,19 +1114,19 @@ export default function AutomationCreatePage() {
                     className="mt-0.5 h-4 w-4 rounded accent-[#0040D1] cursor-pointer"
                   />
                   <label htmlFor="wholeMessageCheck" className="text-xs space-y-0.5 cursor-pointer">
-                    <span className="font-bold text-white block">Match the whole message only</span>
-                    <span className="text-[#8C8890] block leading-relaxed">
+                    <span className="font-bold text-[#0B152B] block">Match the whole message only</span>
+                    <span className="text-[#4D6699] block leading-relaxed">
                       Use this if you want Neshvo to respond only when someone sends the exact word, rather than a longer message containing it.
                     </span>
                   </label>
                 </div>
               </div>
 
-              <div className="pt-4 flex items-center justify-between border-t border-white/[0.06]">
+              <div className="pt-4 flex items-center justify-between border-t border-[#E2ECFC]">
                 <Button
                   variant="secondary"
                   onClick={() => goToStep(listenOnComments ? 3 : 2)}
-                  className="bg-[#0A080C] border-white/[0.08] text-white rounded-xl gap-1.5 cursor-pointer"
+                  className="bg-white border-[#D4E3FA] text-[#0B152B] hover:bg-[#F8FBFF] rounded-xl gap-1.5 cursor-pointer"
                 >
                   <ArrowLeft className="h-4 w-4" /> Back
                 </Button>
@@ -1147,10 +1147,10 @@ export default function AutomationCreatePage() {
           {currentStep === 5 && (
             <div className="space-y-8">
               <div className="space-y-1">
-                <h2 className="text-xl sm:text-2xl font-bold text-white">
+                <h2 className="text-xl sm:text-2xl font-bold text-[#0B152B]">
                   What should Neshvo send?
                 </h2>
-                <p className="text-xs sm:text-sm text-[#8C8890]">
+                <p className="text-xs sm:text-sm text-[#4D6699]">
                   Write the message your followers will receive. You can also add a button with your link.
                 </p>
               </div>
@@ -1159,23 +1159,23 @@ export default function AutomationCreatePage() {
                 {/* Left: Input Controls Structured by Context */}
                 <div className="lg:col-span-6 space-y-4">
                   {/* Card 1: Basic Automation Identity */}
-                  <div className="p-4 rounded-2xl border border-white/[0.08] bg-[#130E1A]/40 space-y-2">
-                    <label className="text-xs font-bold text-white block">Automation Name</label>
+                  <div className="p-4 rounded-2xl border border-[#D4E3FA] bg-[#F8FBFF] space-y-2">
+                    <label className="text-xs font-bold text-[#0B152B] block">Automation Name</label>
                     <input
                       type="text"
                       value={automationName}
                       onChange={(e) => setAutomationName(e.target.value)}
                       placeholder="e.g. Free Guide Delivery"
-                      className="w-full h-10 rounded-xl border border-white/[0.08] bg-[#0A080C] px-3.5 text-xs text-white outline-none focus:border-[#0040D1]"
+                      className="w-full h-10 rounded-xl border border-[#D4E3FA] bg-[#F8FBFF] px-3.5 text-xs text-[#0B152B] outline-none focus:border-[#0040D1]"
                     />
                   </div>
 
                   {/* Card 2: Main Direct Message (DM) */}
-                  <div className="p-4 rounded-2xl border border-white/[0.08] bg-[#130E1A]/40 space-y-3">
+                  <div className="p-4 rounded-2xl border border-[#D4E3FA] bg-[#F8FBFF] space-y-3">
                     <div className="flex items-center justify-between text-xs">
                       <div>
-                        <h4 className="font-bold text-xs sm:text-sm text-white">Private Message (DM)</h4>
-                        <p className="text-[11px] text-[#8C8890]">Sent to followers in their inbox.</p>
+                        <h4 className="font-bold text-xs sm:text-sm text-[#0B152B]">Private Message (DM)</h4>
+                        <p className="text-[11px] text-[#4D6699]">Sent to followers in their inbox.</p>
                       </div>
                       <span className="font-mono text-[10px] text-[#6E6A73]">{dmText.length} / 1000</span>
                     </div>
@@ -1185,13 +1185,13 @@ export default function AutomationCreatePage() {
                       value={dmText}
                       onChange={(e) => setDmText(e.target.value)}
                       placeholder="Write a friendly message for your followers..."
-                      className="w-full rounded-xl border border-white/[0.08] bg-[#0A080C] p-3 text-xs sm:text-sm text-white placeholder-[#6E6A73] outline-none focus:border-[#0040D1]"
+                      className="w-full rounded-xl border border-[#D4E3FA] bg-[#F8FBFF] p-3 text-xs sm:text-sm text-[#0B152B] placeholder-[#6E6A73] outline-none focus:border-[#0040D1]"
                     />
 
                     {/* Alternative Message Toggle */}
-                    <div className="pt-1 border-t border-white/[0.04] space-y-2">
+                    <div className="pt-1 border-t border-[#E2ECFC] space-y-2">
                       <div className="flex items-center justify-between">
-                        <span className="text-[11px] text-[#8C8890]">
+                        <span className="text-[11px] text-[#4D6699]">
                           A/B human copy variation (Randomized)
                         </span>
                         <button
@@ -1209,22 +1209,22 @@ export default function AutomationCreatePage() {
                           value={dmTextVariantB}
                           onChange={(e) => setDmTextVariantB(e.target.value)}
                           placeholder="Awesome! Thanks for reaching out. Here's your link:"
-                          className="w-full rounded-xl border border-white/[0.1] bg-[#0A080C] p-2.5 text-xs text-white placeholder-[#6E6A73] outline-none focus:border-[#00B8FF]"
+                          className="w-full rounded-xl border border-[#D4E3FA] bg-[#F8FBFF] p-2.5 text-xs text-[#0B152B] placeholder-[#6E6A73] outline-none focus:border-[#00B8FF]"
                         />
                       )}
                     </div>
                   </div>
 
                   {/* Card 3: Link & Call to Action Button */}
-                  <div className="p-4 rounded-2xl border border-white/[0.08] bg-[#130E1A]/40 space-y-3">
+                  <div className="p-4 rounded-2xl border border-[#D4E3FA] bg-[#F8FBFF] space-y-3">
                     <div className="flex items-center justify-between">
                       <div>
-                        <h4 className="font-bold text-xs sm:text-sm text-white">
+                        <h4 className="font-bold text-xs sm:text-sm text-[#0B152B]">
                           {goal === "collect_email"
                             ? "Deliver Link After Follower Sends Email?"
                             : "Include a clickable link?"}
                         </h4>
-                        <p className="text-[11px] text-[#8C8890]">
+                        <p className="text-[11px] text-[#4D6699]">
                           {goal === "collect_email"
                             ? "Withholds the link until follower replies with their email address."
                             : "Attach a button or web link that people can tap."}
@@ -1239,24 +1239,24 @@ export default function AutomationCreatePage() {
                     </div>
 
                     {hasLink && (
-                      <div className="space-y-3 pt-2 border-t border-white/[0.04]">
+                      <div className="space-y-3 pt-2 border-t border-[#E2ECFC]">
                         <div className="space-y-1">
-                          <label className="text-[11px] font-semibold text-[#8C8890]">Destination URL</label>
+                          <label className="text-[11px] font-semibold text-[#4D6699]">Destination URL</label>
                           <input
                             type="url"
                             value={linkUrl}
                             onChange={(e) => setLinkUrl(e.target.value)}
                             placeholder="https://example.com"
-                            className="w-full h-10 rounded-xl border border-white/[0.08] bg-[#0A080C] px-3.5 text-xs text-white outline-none focus:border-[#0040D1]"
+                            className="w-full h-10 rounded-xl border border-[#D4E3FA] bg-[#F8FBFF] px-3.5 text-xs text-[#0B152B] outline-none focus:border-[#0040D1]"
                           />
                         </div>
 
                         {/* Optional Button Choice */}
-                        <div className="p-3 rounded-xl bg-[#0A080C] border border-white/[0.06] space-y-2">
+                        <div className="p-3 rounded-xl bg-[#F8FBFF] border border-[#E2ECFC] space-y-2">
                           <div className="flex items-center justify-between">
                             <div>
-                              <span className="text-xs font-semibold text-white block">Display as a Tap Button?</span>
-                              <p className="text-[10px] text-[#8C8890]">
+                              <span className="text-xs font-semibold text-[#0B152B] block">Display as a Tap Button?</span>
+                              <p className="text-[10px] text-[#4D6699]">
                                 When on, followers see a clickable pill button. When off, sends the clean URL.
                               </p>
                             </div>
@@ -1270,13 +1270,13 @@ export default function AutomationCreatePage() {
 
                           {useButton && (
                             <div className="pt-1 space-y-1">
-                              <label className="text-[11px] font-semibold text-[#8C8890]">Button Label</label>
+                              <label className="text-[11px] font-semibold text-[#4D6699]">Button Label</label>
                               <input
                                 type="text"
                                 value={linkLabel}
                                 onChange={(e) => setLinkLabel(e.target.value)}
                                 placeholder="Tap to Open"
-                                className="w-full h-9 rounded-xl border border-white/[0.08] bg-[#120F18] px-3 text-xs text-white outline-none focus:border-[#0040D1]"
+                                className="w-full h-9 rounded-xl border border-[#D4E3FA] bg-white px-3 text-xs text-[#0B152B] outline-none focus:border-[#0040D1]"
                               />
                             </div>
                           )}
@@ -1287,10 +1287,10 @@ export default function AutomationCreatePage() {
 
                   {/* Card 4: Public Comment Reply (Only if comments enabled) */}
                   {listenOnComments && alsoPublicReply && (
-                    <div className="p-4 rounded-2xl border border-white/[0.08] bg-[#130E1A]/40 space-y-3">
+                    <div className="p-4 rounded-2xl border border-[#D4E3FA] bg-[#F8FBFF] space-y-3">
                       <div>
-                        <h4 className="font-bold text-xs sm:text-sm text-white">Public comment reply</h4>
-                        <p className="text-[11px] text-[#8C8890]">
+                        <h4 className="font-bold text-xs sm:text-sm text-[#0B152B]">Public comment reply</h4>
+                        <p className="text-[11px] text-[#4D6699]">
                           Leaves a friendly reply under their comment to tell them to check DM.
                         </p>
                       </div>
@@ -1300,12 +1300,12 @@ export default function AutomationCreatePage() {
                         value={publicReply}
                         onChange={(e) => setPublicReply(e.target.value)}
                         placeholder="Check your DM! 🚀"
-                        className="w-full h-10 rounded-xl border border-white/[0.08] bg-[#0A080C] px-3.5 text-xs text-white outline-none focus:border-[#0040D1]"
+                        className="w-full h-10 rounded-xl border border-[#D4E3FA] bg-[#F8FBFF] px-3.5 text-xs text-[#0B152B] outline-none focus:border-[#0040D1]"
                       />
 
-                      <div className="pt-1 border-t border-white/[0.04] space-y-2">
+                      <div className="pt-1 border-t border-[#E2ECFC] space-y-2">
                         <div className="flex items-center justify-between">
-                          <span className="text-[11px] text-[#8C8890]">
+                          <span className="text-[11px] text-[#4D6699]">
                             Alternative public reply
                           </span>
                           <button
@@ -1323,7 +1323,7 @@ export default function AutomationCreatePage() {
                             value={publicReplyVariantB}
                             onChange={(e) => setPublicReplyVariantB(e.target.value)}
                             placeholder="Sent you a message! 🚀"
-                            className="w-full h-10 rounded-xl border border-white/[0.1] bg-[#0A080C] px-3.5 text-xs text-white outline-none focus:border-[#00B8FF]"
+                            className="w-full h-10 rounded-xl border border-[#D4E3FA] bg-[#F8FBFF] px-3.5 text-xs text-[#0B152B] outline-none focus:border-[#00B8FF]"
                           />
                         )}
                       </div>
@@ -1332,14 +1332,14 @@ export default function AutomationCreatePage() {
 
                   {/* Card 5: Story Mention Reply (Only if stories enabled) */}
                   {listenOnStories && (
-                    <div className="p-4 rounded-2xl border border-white/[0.08] bg-[#130E1A]/40 space-y-2">
+                    <div className="p-4 rounded-2xl border border-[#D4E3FA] bg-[#F8FBFF] space-y-2">
                       <div className="flex items-start justify-between gap-3">
                         <div className="space-y-0.5 min-w-0">
-                          <h4 className="font-bold text-xs sm:text-sm text-white flex items-center gap-2">
+                          <h4 className="font-bold text-xs sm:text-sm text-[#0B152B] flex items-center gap-2">
                             <Zap className="h-4 w-4 text-[#0052FF] shrink-0" />
                             <span className="truncate">Story Mentions Reply</span>
                           </h4>
-                          <p className="text-[11px] text-[#8C8890]">
+                          <p className="text-[11px] text-[#4D6699]">
                             Sent privately when someone tags your account in their Story.
                           </p>
                         </div>
@@ -1352,21 +1352,21 @@ export default function AutomationCreatePage() {
                         value={storyDmText}
                         onChange={(e) => setStoryDmText(e.target.value)}
                         placeholder="Thanks for tagging me in your story! Here is your gift link:"
-                        className="w-full rounded-xl border border-white/[0.08] bg-[#0A080C] p-3 text-xs text-white outline-none focus:border-[#0040D1]"
+                        className="w-full rounded-xl border border-[#D4E3FA] bg-[#F8FBFF] p-3 text-xs text-white outline-none focus:border-[#0040D1]"
                       />
                     </div>
                   )}
 
                   {/* Card 6: Forwarded Reel / Post DM Reply (Only if enabled) */}
                   {replyToReelShares && (
-                    <div className="p-4 rounded-2xl border border-white/[0.08] bg-[#130E1A]/40 space-y-2">
+                    <div className="p-4 rounded-2xl border border-[#D4E3FA] bg-[#F8FBFF] space-y-2">
                       <div className="flex items-start justify-between gap-3">
                         <div className="space-y-0.5 min-w-0">
-                          <h4 className="font-bold text-xs sm:text-sm text-white flex items-center gap-2">
+                          <h4 className="font-bold text-xs sm:text-sm text-[#0B152B] flex items-center gap-2">
                             <Video className="h-4 w-4 text-cyan-400 shrink-0" />
                             <span className="truncate">Forwarded Reel &amp; Post Replies</span>
                           </h4>
-                          <p className="text-[11px] text-[#8C8890]">
+                          <p className="text-[11px] text-[#4D6699]">
                             Sent privately when a follower forwards or shares a Reel into your chat.
                           </p>
                         </div>
@@ -1379,7 +1379,7 @@ export default function AutomationCreatePage() {
                         value={reelShareDmText}
                         onChange={(e) => setReelShareDmText(e.target.value)}
                         placeholder="Hey! Thanks for sharing this Reel with me! Here is your link:"
-                        className="w-full rounded-xl border border-white/[0.08] bg-[#0A080C] p-3 text-xs text-white outline-none focus:border-[#0040D1]"
+                        className="w-full rounded-xl border border-[#D4E3FA] bg-[#F8FBFF] p-3 text-xs text-white outline-none focus:border-[#0040D1]"
                       />
                     </div>
                   )}
@@ -1387,13 +1387,13 @@ export default function AutomationCreatePage() {
                 {/* Right: Live Realistic Instagram Phone Preview */}
                 <div className="lg:col-span-6 space-y-3">
                   <div>
-                    <h3 className="text-sm font-bold text-white">Here&apos;s what your follower will see</h3>
-                    <p className="text-[11px] text-[#8C8890]">
+                    <h3 className="text-sm font-bold text-[#0B152B]">Here&apos;s what your follower will see</h3>
+                    <p className="text-[11px] text-[#4D6699]">
                       Live preview showing the comments and direct message inbox.
                     </p>
                   </div>
 
-                  <div className="rounded-[30px] border border-white/[0.12] bg-black p-3.5 text-left shadow-2xl flex flex-col justify-between h-[420px] overflow-hidden relative">
+                  <div className="rounded-[30px] border border-[#D4E3FA] bg-black p-3.5 text-left shadow-2xl flex flex-col justify-between h-[420px] overflow-hidden relative">
                     <div>
                       {/* Status bar */}
                       <div className="flex items-center justify-between pb-2 border-b border-zinc-800 text-[10px] text-zinc-400">
@@ -1430,7 +1430,7 @@ export default function AutomationCreatePage() {
 
                           {alsoPublicReply && (
                             <div className="pl-6 flex items-start gap-1.5 text-[10px]">
-                              <span className="font-bold text-white">You:</span>
+                              <span className="font-bold text-[#0B152B]">You:</span>
                               <span className="text-zinc-300">&quot;{publicReply}&quot;</span>
                             </div>
                           )}
@@ -1439,7 +1439,7 @@ export default function AutomationCreatePage() {
 
                       {/* DM chat bubble preview */}
                       <div className="pt-3 space-y-2">
-                        <div className="rounded-2xl rounded-tl-sm bg-[#1A1622] border border-white/[0.08] p-3 text-[11px] text-[#E6E3E8] space-y-2.5">
+                        <div className="rounded-2xl rounded-tl-sm bg-[#1A1622] border border-[#D4E3FA] p-3 text-[11px] text-[#E6E3E8] space-y-2.5">
                           <p className="leading-relaxed whitespace-pre-wrap">{dmText}</p>
                           {hasLink && linkUrl && (
                             useButton ? (
@@ -1459,7 +1459,7 @@ export default function AutomationCreatePage() {
                       </div>
                     </div>
 
-                    <div className="p-2 rounded-xl bg-zinc-900 border border-zinc-800 text-[10px] text-zinc-400 flex items-center gap-1.5">
+                    <div className="p-2 rounded-xl bg-[#EBF3FF] border border-zinc-800 text-[10px] text-zinc-400 flex items-center gap-1.5">
                       <Lock className="h-3 w-3 text-[#0052FF] shrink-0" />
                       <span>Live preview matching your custom messages.</span>
                     </div>
@@ -1467,11 +1467,11 @@ export default function AutomationCreatePage() {
                 </div>
               </div>
 
-              <div className="pt-4 flex items-center justify-between border-t border-white/[0.06]">
+              <div className="pt-4 flex items-center justify-between border-t border-[#E2ECFC]">
                 <Button
                   variant="secondary"
                   onClick={() => goToStep(4)}
-                  className="bg-[#0A080C] border-white/[0.08] text-white rounded-xl gap-1.5 cursor-pointer"
+                  className="bg-white border-[#D4E3FA] text-[#0B152B] hover:bg-[#F8FBFF] rounded-xl gap-1.5 cursor-pointer"
                 >
                   <ArrowLeft className="h-4 w-4" /> Back
                 </Button>
@@ -1492,20 +1492,20 @@ export default function AutomationCreatePage() {
           {currentStep === 6 && (
             <div className="space-y-6">
               <div className="space-y-1">
-                <h2 className="text-xl sm:text-2xl font-bold text-white">
+                <h2 className="text-xl sm:text-2xl font-bold text-[#0B152B]">
                   Check everything before turning it on
                 </h2>
-                <p className="text-xs sm:text-sm text-[#8C8890]">
+                <p className="text-xs sm:text-sm text-[#4D6699]">
                   Make sure your settings look right. You can change anything before starting.
                 </p>
               </div>
 
-              <div className="divide-y divide-white/[0.08] border border-white/[0.08] rounded-2xl bg-[#0A080C] overflow-hidden text-xs">
+              <div className="divide-y divide-[#E2ECFC] border border-[#D4E3FA] rounded-2xl bg-[#F8FBFF] overflow-hidden text-xs">
                 {/* 1. Name */}
                 <div className="p-4 flex items-center justify-between gap-4">
                   <div>
-                    <span className="text-[#8C8890] block text-[11px]">Automation Name:</span>
-                    <span className="font-bold text-white text-sm">
+                    <span className="text-[#4D6699] block text-[11px]">Automation Name:</span>
+                    <span className="font-bold text-[#0B152B] text-sm">
                       {automationName.trim() || `Auto-Reply (${keywords[0]?.toUpperCase()})`}
                     </span>
                   </div>
@@ -1517,8 +1517,8 @@ export default function AutomationCreatePage() {
                 {/* 2. Instagram Account */}
                 <div className="p-4 flex items-center justify-between gap-4">
                   <div>
-                    <span className="text-[#8C8890] block text-[11px]">Instagram Account:</span>
-                    <span className="font-bold text-white">
+                    <span className="text-[#4D6699] block text-[11px]">Instagram Account:</span>
+                    <span className="font-bold text-[#0B152B]">
                       @{connection?.username || "Not connected"}
                     </span>
                   </div>
@@ -1528,8 +1528,8 @@ export default function AutomationCreatePage() {
                 {/* 3. Goal */}
                 <div className="p-4 flex items-center justify-between gap-4">
                   <div>
-                    <span className="text-[#8C8890] block text-[11px]">Goal:</span>
-                    <span className="font-bold text-white">
+                    <span className="text-[#4D6699] block text-[11px]">Goal:</span>
+                    <span className="font-bold text-[#0B152B]">
                       {goal === "send_messages" ? "Send Messages Automatically" : "Collect Email Addresses"}
                     </span>
                   </div>
@@ -1541,8 +1541,8 @@ export default function AutomationCreatePage() {
                 {/* 4. Reply Type */}
                 <div className="p-4 flex items-center justify-between gap-4">
                   <div>
-                    <span className="text-[#8C8890] block text-[11px]">Reply Type:</span>
-                    <span className="font-bold text-white">
+                    <span className="text-[#4D6699] block text-[11px]">Reply Type:</span>
+                    <span className="font-bold text-[#0B152B]">
                       {listenOnComments && listenOnStories
                         ? "Both (Comments + Stories)"
                         : listenOnComments
@@ -1559,8 +1559,8 @@ export default function AutomationCreatePage() {
                 {listenOnComments && (
                   <div className="p-4 flex items-center justify-between gap-4">
                     <div>
-                      <span className="text-[#8C8890] block text-[11px]">Posts:</span>
-                      <span className="font-bold text-white">
+                      <span className="text-[#4D6699] block text-[11px]">Posts:</span>
+                      <span className="font-bold text-[#0B152B]">
                         {postSelectionMode === "specific"
                           ? `${selectedPostIds.length} specific post(s) selected`
                           : postSelectionMode === "all_posts"
@@ -1577,7 +1577,7 @@ export default function AutomationCreatePage() {
                 {/* 6. Words */}
                 <div className="p-4 flex items-center justify-between gap-4">
                   <div>
-                    <span className="text-[#8C8890] block text-[11px]">Words to look for:</span>
+                    <span className="text-[#4D6699] block text-[11px]">Words to look for:</span>
                     <div className="flex gap-1.5 flex-wrap pt-1">
                       {keywords.map((k) => (
                         <span key={k} className="px-2 py-0.5 rounded bg-[#EBF3FF] text-[#0052FF] font-mono font-bold text-[10.5px] border border-[#00B8FF]/30">
@@ -1594,8 +1594,8 @@ export default function AutomationCreatePage() {
                 {/* 7. Message */}
                 <div className="p-4 flex items-center justify-between gap-4">
                   <div className="max-w-lg">
-                    <span className="text-[#8C8890] block text-[11px]">Follower receives:</span>
-                    <p className="text-white text-xs italic line-clamp-2">
+                    <span className="text-[#4D6699] block text-[11px]">Follower receives:</span>
+                    <p className="text-[#0B152B] text-xs italic line-clamp-2">
                       &quot;{dmText}&quot;
                     </p>
                     {hasLink && linkUrl && (
@@ -1610,11 +1610,11 @@ export default function AutomationCreatePage() {
                 </div>
               </div>
 
-              <div className="pt-4 flex items-center justify-between border-t border-white/[0.06]">
+              <div className="pt-4 flex items-center justify-between border-t border-[#E2ECFC]">
                 <Button
                   variant="secondary"
                   onClick={() => goToStep(5)}
-                  className="bg-[#0A080C] border-white/[0.08] text-white rounded-xl gap-1.5 cursor-pointer"
+                  className="bg-white border-[#D4E3FA] text-[#0B152B] hover:bg-[#F8FBFF] rounded-xl gap-1.5 cursor-pointer"
                 >
                   <ArrowLeft className="h-4 w-4" /> Go Back
                 </Button>
@@ -1645,21 +1645,21 @@ export default function AutomationCreatePage() {
               </div>
 
               <div className="space-y-2">
-                <h2 className="text-2xl sm:text-3xl font-extrabold text-white">
+                <h2 className="text-2xl sm:text-3xl font-extrabold text-[#0B152B]">
                   {isEditing ? "Your changes have been saved!" : "Your automation is turned on!"}
                 </h2>
-                <p className="text-xs sm:text-sm text-[#8C8890] max-w-md mx-auto">
+                <p className="text-xs sm:text-sm text-[#4D6699] max-w-md mx-auto">
                   {isEditing
                     ? "Your automation has been updated and is active with your new settings."
                     : "Neshvo is ready to reply automatically when someone matches your settings."}
                 </p>
               </div>
 
-              <div className="p-4 rounded-2xl bg-[#0A080C] border border-white/[0.08] max-w-md mx-auto text-xs space-y-1 text-left">
-                <span className="font-bold text-white block">
+              <div className="p-4 rounded-2xl bg-[#F8FBFF] border border-[#D4E3FA] max-w-md mx-auto text-xs space-y-1 text-left">
+                <span className="font-bold text-[#0B152B] block">
                   {automationName || "Your New Automation"}
                 </span>
-                <span className="text-[#8C8890] block">
+                <span className="text-[#4D6699] block">
                   Listening on Instagram for: {keywords.join(", ")}
                 </span>
               </div>
