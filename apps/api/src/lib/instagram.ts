@@ -316,7 +316,10 @@ export async function refreshLongLivedToken(
 /**
  * Fetches user profile from either graph.facebook.com (Page-linked IG) or graph.instagram.com.
  */
-export async function getInstagramAccountDetails(accessToken: string): Promise<{
+export async function getInstagramAccountDetails(
+  accessToken: string,
+  credentials?: { appId?: string; appSecret?: string }
+): Promise<{
   id: string;
   username: string;
   name?: string;
@@ -325,7 +328,7 @@ export async function getInstagramAccountDetails(accessToken: string): Promise<{
 }> {
   // 1. Try querying Facebook Graph API for linked Instagram Business/Creator Account
   try {
-    const fbUrl = `https://graph.facebook.com/v21.0/me/accounts?fields=id,name,instagram_business_account{id,username,profile_picture_url}&access_token=${accessToken}`;
+    const fbUrl = `https://graph.facebook.com/v21.0/me/accounts?fields=id,name,instagram_business_account{id,username,profile_picture_url}&access_token=${encodeURIComponent(accessToken)}`;
     const fbRes = await fetch(fbUrl);
     if (fbRes.ok) {
       const fbData = await fbRes.json();
@@ -341,6 +344,74 @@ export async function getInstagramAccountDetails(accessToken: string): Promise<{
             accountType: "BUSINESS",
           };
         }
+      }
+    }
+  } catch {
+    // Continue to Unified Login & direct Instagram fallbacks
+  }
+
+  // 2. Unified Login (SUAT) without Facebook Page: resolve IG Business ID via debug_token granular_scopes
+  const appId = credentials?.appId || process.env.INSTAGRAM_CLIENT_ID || process.env.INSTAGRAM_APP_ID;
+  const appSecret = credentials?.appSecret || process.env.INSTAGRAM_CLIENT_SECRET || process.env.INSTAGRAM_APP_SECRET;
+  if (appId && appSecret) {
+    try {
+      const debugUrl = `https://graph.facebook.com/v21.0/debug_token?input_token=${encodeURIComponent(accessToken)}&access_token=${encodeURIComponent(`${appId}|${appSecret}`)}`;
+      const debugRes = await fetch(debugUrl);
+      if (debugRes.ok) {
+        const debugJson = (await debugRes.json()) as {
+          data?: {
+            granular_scopes?: Array<{ scope?: string; target_ids?: string[] }>;
+          };
+        };
+        const scopes = debugJson.data?.granular_scopes || [];
+        const igScope =
+          scopes.find((s) => s.scope?.startsWith("instagram_") && s.target_ids?.length) ||
+          scopes.find((s) => s.target_ids?.length);
+        const igId = igScope?.target_ids?.[0];
+        if (igId) {
+          const profileUrl = `https://graph.facebook.com/v21.0/${igId}?fields=id,username,name,profile_picture_url&access_token=${encodeURIComponent(accessToken)}`;
+          const profileRes = await fetch(profileUrl);
+          if (profileRes.ok) {
+            const ig = (await profileRes.json()) as {
+              id?: string;
+              username?: string;
+              name?: string;
+              profile_picture_url?: string;
+            };
+            if (ig.id && ig.username) {
+              return {
+                id: ig.id,
+                username: ig.username,
+                name: ig.name,
+                profilePic: ig.profile_picture_url,
+                accountType: "BUSINESS",
+              };
+            }
+          }
+        }
+      }
+    } catch {
+      // Continue
+    }
+  }
+
+  // 3. Try /me/instagram_accounts on graph.facebook.com
+  try {
+    const igAccountsRes = await fetch(
+      `https://graph.facebook.com/v21.0/me/instagram_accounts?fields=id,username,profile_picture_url&access_token=${encodeURIComponent(accessToken)}`
+    );
+    if (igAccountsRes.ok) {
+      const igAccountsData = (await igAccountsRes.json()) as {
+        data?: Array<{ id?: string; username?: string; profile_picture_url?: string }>;
+      };
+      const first = igAccountsData.data?.[0];
+      if (first?.id && first?.username) {
+        return {
+          id: first.id,
+          username: first.username,
+          profilePic: first.profile_picture_url,
+          accountType: "BUSINESS",
+        };
       }
     }
   } catch {
@@ -410,9 +481,26 @@ export async function subscribeToWebhooks(accessToken: string): Promise<boolean>
  */
 export async function getAccountMedia(
   accessToken: string,
-  limit: number = 30
+  limit: number = 30,
+  igUserId?: string
 ): Promise<InstagramMediaItem[]> {
   const fields = "id,caption,media_type,media_product_type,media_url,thumbnail_url,permalink,timestamp";
+
+  // 0. If igUserId is known (Unified Login), query graph.facebook.com/{igUserId}/media
+  if (igUserId && !igUserId.startsWith("ig_neshvo_mock_")) {
+    try {
+      const mediaUrl = `https://graph.facebook.com/v21.0/${igUserId}/media?fields=${fields}&limit=${limit}&access_token=${encodeURIComponent(accessToken)}`;
+      const mediaRes = await fetch(mediaUrl);
+      if (mediaRes.ok) {
+        const mediaData = (await mediaRes.json()) as { data?: InstagramMediaItem[] };
+        if (mediaData.data && mediaData.data.length > 0) {
+          return mediaData.data;
+        }
+      }
+    } catch {
+      // Fall through
+    }
+  }
 
   // 1. Try Direct Instagram Graph API (/me/media)
   try {

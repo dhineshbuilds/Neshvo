@@ -1,7 +1,7 @@
 import { Hono } from "hono";
 import { getRequestUser } from "../lib/auth";
 import { prisma } from "../lib/prisma";
-import { encryptToken } from "../lib/crypto";
+import { decryptToken, encryptToken } from "../lib/crypto";
 import {
   getInstagramAuthorizeUrl,
   verifySignedOAuthState,
@@ -177,7 +177,7 @@ instagramRouter.get("/callback", async (c) => {
       : undefined;
     const shortLived = await exchangeCodeForShortLivedToken(code, redirectUri, credentials);
     const longLived = await exchangeForLongLivedToken(shortLived.accessToken, credentials);
-    const accountDetails = await getInstagramAccountDetails(longLived.accessToken);
+    const accountDetails = await getInstagramAccountDetails(longLived.accessToken, credentials);
 
     const encryptedToken = encryptToken(longLived.accessToken);
     const tokenExpiresAt = new Date(Date.now() + longLived.expiresIn * 1000);
@@ -249,7 +249,8 @@ instagramRouter.get("/media", async (c) => {
   if (!connection) return c.json({ error: "No active Instagram connection" }, 404);
 
   try {
-    const media = await getAccountMedia(connection.id);
+    const accessToken = decryptToken(connection.accessToken);
+    const media = await getAccountMedia(accessToken, 30, connection.igUserId);
     return c.json({ media });
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : "Failed to fetch Instagram media";
