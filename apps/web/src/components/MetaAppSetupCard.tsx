@@ -15,6 +15,9 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SignalPanel, StatusChip } from "@/components/workspace/signal-ui";
+import { fetchWithAppSession } from "@/lib/session-fetch";
+import { useAuthStore } from "@/lib/auth-store";
+import Link from "next/link";
 
 interface AppConfigResponse {
   configured: boolean;
@@ -75,13 +78,28 @@ export function MetaAppSetupCard({
   const [showSecret, setShowSecret] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [sessionExpired, setSessionExpired] = useState(false);
+
+  const requestConfig = async (url: string, init?: RequestInit) => {
+    const response = await fetchWithAppSession(url, init);
+    if (response.status === 401) {
+      setSessionExpired(true);
+      useAuthStore.getState().setUser(null);
+      setShowSecret(false);
+      setNotice(null);
+      setError("Your Neshvo session has expired. Sign in again to update your Instagram credentials.");
+    } else if (response.ok) {
+      setSessionExpired(false);
+    }
+    return response;
+  };
 
   const loadConfig = async () => {
     setLoading(true);
     try {
-      const res = await fetch("/api/instagram/app-config");
+      const res = await requestConfig("/api/instagram/app-config");
       if (!res.ok) {
-        setLoading(false);
+        if (res.status !== 401) setError("Could not load Meta App credentials. Refresh to try again.");
         return;
       }
       const data = (await res.json()) as AppConfigResponse;
@@ -90,7 +108,7 @@ export function MetaAppSetupCard({
       if (data.configId) setConfigId(data.configId);
       onConfiguredChange?.(data.configured);
     } catch {
-      // Ignore transient errors
+      setError("Could not load Meta App credentials. Check your connection and refresh.");
     } finally {
       setLoading(false);
     }
@@ -107,7 +125,7 @@ export function MetaAppSetupCard({
     setNotice(null);
     setSaving(true);
     try {
-      const res = await fetch("/api/instagram/app-config", {
+      const res = await requestConfig("/api/instagram/app-config", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -116,6 +134,7 @@ export function MetaAppSetupCard({
           ...(appSecret.trim() ? { appSecret: appSecret.trim() } : {}),
         }),
       });
+      if (res.status === 401) return;
       const data = (await res.json()) as AppConfigResponse & { error?: string };
       if (!res.ok) {
         setError(data.error || "Could not save Meta App credentials.");
@@ -137,7 +156,8 @@ export function MetaAppSetupCard({
     setRotating(true);
     setError(null);
     try {
-      const res = await fetch("/api/instagram/app-config/rotate-token", { method: "POST" });
+      const res = await requestConfig("/api/instagram/app-config/rotate-token", { method: "POST" });
+      if (res.status === 401) return;
       const data = (await res.json()) as { verifyToken?: string; error?: string };
       if (!res.ok || !data.verifyToken) {
         setError(data.error || "Could not rotate verify token.");
@@ -157,7 +177,8 @@ export function MetaAppSetupCard({
     setError(null);
     setNotice(null);
     try {
-      const res = await fetch("/api/instagram/app-config", { method: "DELETE" });
+      const res = await requestConfig("/api/instagram/app-config", { method: "DELETE" });
+      if (res.status === 401) return;
       const data = (await res.json()) as AppConfigResponse;
       if (res.ok) {
         setConfig(data);
@@ -199,6 +220,11 @@ export function MetaAppSetupCard({
       {error && (
         <div role="alert" className="mb-5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-xs font-medium text-rose-900">
           {error}
+          {sessionExpired && (
+            <Link href="/login?expired=1&callbackUrl=%2Finstagram%2Fsetup" className="ml-2 font-semibold underline">
+              Sign in again
+            </Link>
+          )}
         </div>
       )}
 
